@@ -1,10 +1,10 @@
 # Implantação na VPS Hostinger
 
-O projeto executa frontend, backend e PostgreSQL em containers Docker. O Nginx do host termina o HTTPS e encaminha a aplicação para `127.0.0.1:8081`.
+O projeto executa frontend, backend e PostgreSQL em containers Docker. O Nginx do host termina o HTTPS e encaminha a aplicação para `127.0.0.1:3035`.
 
 ## Arquitetura
 
-O serviço `postgres` fica somente na rede Docker e usa o volume persistente `postgres_data`. O backend Spring Boot acessa o banco pelo hostname Docker `postgres` na porta 5432. O frontend Nginx é publicado localmente em `127.0.0.1:8081` e encaminha `/api` e `/ws` para o backend.
+O serviço `postgres` fica somente na rede Docker e usa o volume persistente `postgres_data`. O backend Spring Boot acessa o banco pelo hostname Docker `postgres` na porta 5432. O frontend Nginx é publicado localmente em `127.0.0.1:3035` e encaminha `/api` e `/ws` para o backend.
 
 ## Preparação
 
@@ -20,7 +20,7 @@ docker compose ps
 docker compose logs -f backend
 ```
 
-Não publique as portas 5432 ou 8080 na internet. O Compose mantém PostgreSQL e backend apenas na rede interna e publica o frontend localmente em `127.0.0.1:8081`.
+Não publique as portas 5432 ou 8080 na internet. O Compose mantém PostgreSQL e backend apenas na rede interna e publica o frontend localmente em `127.0.0.1:3035`.
 
 ## Nginx e TLS
 
@@ -41,10 +41,10 @@ docker compose ps
 docker compose logs --tail=200 postgres
 docker compose logs --tail=200 backend
 docker compose logs --tail=100 frontend
-curl -I http://127.0.0.1:8081/
-curl -i http://127.0.0.1:8081/api/auth/login
+curl -I http://127.0.0.1:3035/
+curl -i http://127.0.0.1:3035/api/auth/login
 sudo nginx -t
-sudo ss -lntp | grep -E ':80|:443|:8081'
+sudo ss -lntp | grep -E ':80|:443|:3035'
 ```
 
 Se o backend não iniciar, verifique primeiro se o serviço `postgres` está `healthy` e se `DB_NAME`, `DB_USER` e `DB_PASSWORD` no `.env` estão corretos. Em uma instalação nova, o banco é criado automaticamente. Não remova o volume `postgres_data` em uma instalação com dados sem possuir backup.

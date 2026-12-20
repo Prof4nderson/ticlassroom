@@ -3,7 +3,7 @@ services:
     image: pgvector/pgvector:pg16
     container_name: devops-dev-postgres
     ports:
-      - "5433:5432"
+      - "5432:5432"
     environment:
       POSTGRES_DB: devops_classroom
       POSTGRES_USER: postgres

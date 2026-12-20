@@ -11,7 +11,7 @@ Sistema de gerenciamento de aulas de DevOps com chat coletivo em tempo real, con
 - Spring Security (JWT)
 - Spring WebSocket (STOMP over SockJS)
 - LangChain4J (Integração com Ollama)
-- MySQL / H2 (para desenvolvimento)
+- PostgreSQL 16 com pgvector
 
 ### Frontend
 - React 18
@@ -40,7 +40,7 @@ Sistema de gerenciamento de aulas de DevOps com chat coletivo em tempo real, con
 - Java 17+
 - Maven 3.8+
 - Node.js 18+
-- MySQL 8.0+ (ou usar H2 in-memory para testes)
+- PostgreSQL 16+ com a extensão pgvector
 - Ollama rodando localmente na porta 11434 com o modelo `llama3` baixado.
 
 ## Como Rodar
@@ -63,13 +63,14 @@ Navegue até a pasta do backend:
 cd devops-classroom/backend
 ```
 
-Para rodar com banco de dados local (MySQL), edite o `application.yml` com suas credenciais e execute:
+Para rodar com o banco PostgreSQL do Compose de desenvolvimento, inicie primeiro os serviços de apoio:
 ```bash
-mvn spring-boot:run
+docker compose -f docker-compose.dev.yml up -d postgres ollama
 ```
 
-Para rodar em modo de desenvolvimento (usando banco H2 in-memory), use o profile `dev`:
+Depois, execute o backend com o profile `dev`:
 ```bash
+cd devops-classroom/backend
 mvn spring-boot:run -Dspring-boot.run.profiles=dev
 ```
 
