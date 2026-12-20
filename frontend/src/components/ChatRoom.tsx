@@ -163,7 +163,7 @@ const ChatRoom: React.FC<ChatRoomProps> = ({ aula, user, onLeave }) => {
   const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
   const [presentes, setPresentes] = useState<Record<number, string>>({});
   const [recadoPara, setRecadoPara] = useState<{ id: number; nome: string } | null>(null);
-  const [infoProfile, setInfoProfile] = useState<{ id: number; nome: string; avatar?: string } | null>(null);
+  const [infoProfile, setInfoProfile] = useState<{ id: number; nome: string; avatar?: string; tipo?: string; instituicao?: string; bio?: string; loading?: boolean } | null>(null);
   const [sala, setSala] = useState<'ALUNOS' | 'PROFESSORES'>(user.tipo === 'PROFESSOR' || user.tipo === 'ADMIN' ? 'PROFESSORES' : 'ALUNOS');
   const [presencaConfirmada, setPresencaConfirmada] = useState(user.tipo !== 'ALUNO');
   const [confirmandoPresenca, setConfirmandoPresenca] = useState(false);
@@ -1381,15 +1381,25 @@ const ChatRoom: React.FC<ChatRoomProps> = ({ aula, user, onLeave }) => {
                   className="btn-secondary !px-2 !py-1 text-[10px] ml-1 order-1"
                   title={`Ver informações de ${nome}`}
                   aria-label={`Ver informações de ${nome}`}
-                  onClick={() => setInfoProfile((current) => current?.id === parseInt(id) ? null : { id: parseInt(id), nome: String(nome), avatar: avatarDoUsuario(parseInt(id)) })}
+                  onClick={async () => {
+                    const usuarioId = parseInt(id);
+                    if (infoProfile?.id === usuarioId) { setInfoProfile(null); return; }
+                    setInfoProfile({ id: usuarioId, nome: String(nome), avatar: avatarDoUsuario(usuarioId), loading: true });
+                    try {
+                      const { data } = await api.get(`/api/auth/users/${usuarioId}/summary`);
+                      setInfoProfile({ id: usuarioId, nome: data.nome || String(nome), avatar: data.avatar, tipo: data.tipo, instituicao: data.instituicao, bio: data.bio });
+                    } catch {
+                      setInfoProfile({ id: usuarioId, nome: String(nome), avatar: avatarDoUsuario(usuarioId) });
+                    }
+                  }}
                 >
                   <UserRound className="w-3 h-3" /> Info
                 </button>
               )}
               {infoProfile?.id === parseInt(id) && (
-                <div className="profile-hover-card !fixed" style={{ left: 270, top: 90 }}>
+                <div className="profile-info-card !fixed" style={{ left: 270, top: 90 }}>
                   {infoProfile.avatar ? <img src={infoProfile.avatar} alt="" className="profile-hover-avatar" /> : <div className="profile-hover-avatar profile-hover-fallback">{infoProfile.nome.slice(0, 1).toUpperCase()}</div>}
-                  <div><p className="font-semibold text-sm">{infoProfile.nome}</p><p className="text-[11px] txt-faint">Usuário da turma</p></div>
+                  <div className="min-w-0"><p className="font-semibold text-base truncate">{infoProfile.nome}</p><p className="text-xs txt-faint">{infoProfile.loading ? 'Carregando informações…' : `${infoProfile.tipo || 'Usuário'}${infoProfile.instituicao ? ` · ${infoProfile.instituicao}` : ''}`}</p>{infoProfile.bio && <p className="mt-2 text-xs txt-dim line-clamp-3">{infoProfile.bio}</p>}</div>
                 </div>
               )}
             </div>

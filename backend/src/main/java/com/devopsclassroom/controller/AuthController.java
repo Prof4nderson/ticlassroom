@@ -10,6 +10,7 @@ import com.devopsclassroom.dto.UsuarioRequest;
 import com.devopsclassroom.dto.UsuarioResponse;
 import com.devopsclassroom.dto.PerfilRequest;
 import com.devopsclassroom.dto.PerfilResponse;
+import com.devopsclassroom.dto.UsuarioResumoResponse;
 import com.devopsclassroom.config.JwtConfig;
 import com.devopsclassroom.service.UsuarioService;
 import com.devopsclassroom.service.PasswordService;
@@ -143,6 +144,13 @@ public class AuthController {
         // A consulta de perfis de terceiros continua exclusiva do professor/administrador.
         if (!id.equals(autenticado.getId())) exigirProfessor(auth);
         return ResponseEntity.ok(usuarioService.buscarPorId(id));
+    }
+
+    @GetMapping("/users/{id}/summary")
+    public ResponseEntity<UsuarioResumoResponse> resumoUsuario(@PathVariable Long id, Authentication auth) {
+        usuarioAutenticado(auth);
+        Usuario usuario = usuarioService.buscarEntidadePorId(id);
+        return ResponseEntity.ok(UsuarioResumoResponse.fromEntity(usuario));
     }
 
     @DeleteMapping("/users/{id}")
