@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { ChatWebSocket } from '../services/websocket';
 import { ChatMessage, Aula, Usuario } from '../types';
 import {
-  Send, Image, Paperclip, FileText, Download, Code, Bot, Users, Clock, Trophy, LogOut, Reply, X,
+  Send, Image, Paperclip, FileText, Download, Code, Bot, Users, UserRound, Clock, Trophy, LogOut, Reply, X,
   PlayCircle, StopCircle, BookOpen, Megaphone, Monitor, Maximize2, FolderOpen, ClipboardList,
   Loader2,
 } from 'lucide-react';
@@ -163,6 +163,7 @@ const ChatRoom: React.FC<ChatRoomProps> = ({ aula, user, onLeave }) => {
   const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
   const [presentes, setPresentes] = useState<Record<number, string>>({});
   const [recadoPara, setRecadoPara] = useState<{ id: number; nome: string } | null>(null);
+  const [infoProfile, setInfoProfile] = useState<{ id: number; nome: string; avatar?: string } | null>(null);
   const [sala, setSala] = useState<'ALUNOS' | 'PROFESSORES'>(user.tipo === 'PROFESSOR' || user.tipo === 'ADMIN' ? 'PROFESSORES' : 'ALUNOS');
   const [presencaConfirmada, setPresencaConfirmada] = useState(user.tipo !== 'ALUNO');
   const [confirmandoPresenca, setConfirmandoPresenca] = useState(false);
@@ -1269,6 +1270,7 @@ const ChatRoom: React.FC<ChatRoomProps> = ({ aula, user, onLeave }) => {
   };
 
   const isProfessor = user.tipo === 'PROFESSOR' || user.tipo === 'ADMIN';
+  const avatarDoUsuario = (id: number) => messages.find((message) => String(message.usuarioId) === String(id))?.usuarioAvatar;
 
   return (
     <div className="flex h-screen">
@@ -1359,20 +1361,36 @@ const ChatRoom: React.FC<ChatRoomProps> = ({ aula, user, onLeave }) => {
           {Object.entries(presentes).map(([id, nome]) => (
             <div
               key={id}
-              className="flex items-center gap-2 px-3 py-2 rounded-xl border border-transparent hover:border-white/10 hover:bg-white/5 transition-colors"
+              className="relative flex items-center gap-2 px-3 py-2 rounded-xl border border-transparent hover:border-white/10 hover:bg-white/5 transition-colors"
             >
               <div className="dot-live animate-pulse" />
               <span className="text-sm txt-dim truncate">{nome}</span>
               {parseInt(id) === user.id && <span className="text-xs neon ml-auto">(você)</span>}
               {(isProfessor || user.tipo === 'ALUNO') && parseInt(id) !== user.id && (
                 <button
-                  className="icon-btn !p-1 ml-auto"
-                  title={`Enviar toast para ${nome}`}
-                  aria-label={`Enviar toast para ${nome}`}
+                  className="icon-btn !p-1 ml-auto order-2"
+                  title={`Enviar mensagem para ${nome}`}
+                  aria-label={`Enviar mensagem para ${nome}`}
                   onClick={() => setRecadoPara({ id: parseInt(id), nome: String(nome) })}
                 >
                   {isProfessor ? <Megaphone className="w-3.5 h-3.5" /> : <Send className="w-3.5 h-3.5" />}
                 </button>
+              )}
+              {(isProfessor || user.tipo === 'ALUNO') && parseInt(id) !== user.id && (
+                <button
+                  className="btn-secondary !px-2 !py-1 text-[10px] ml-1 order-1"
+                  title={`Ver informações de ${nome}`}
+                  aria-label={`Ver informações de ${nome}`}
+                  onClick={() => setInfoProfile((current) => current?.id === parseInt(id) ? null : { id: parseInt(id), nome: String(nome), avatar: avatarDoUsuario(parseInt(id)) })}
+                >
+                  <UserRound className="w-3 h-3" /> Info
+                </button>
+              )}
+              {infoProfile?.id === parseInt(id) && (
+                <div className="profile-hover-card !fixed" style={{ left: 270, top: 90 }}>
+                  {infoProfile.avatar ? <img src={infoProfile.avatar} alt="" className="profile-hover-avatar" /> : <div className="profile-hover-avatar profile-hover-fallback">{infoProfile.nome.slice(0, 1).toUpperCase()}</div>}
+                  <div><p className="font-semibold text-sm">{infoProfile.nome}</p><p className="text-[11px] txt-faint">Usuário da turma</p></div>
+                </div>
               )}
             </div>
           ))}
