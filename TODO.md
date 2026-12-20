@@ -1,18 +1,22 @@
-# Checklist — atualização do projeto
+# TODO — Funcionalidades da sala de aula
 
-- [x] Mapear a estrutura atual do projeto e identificar o agente de IA.
-- [x] Inspecionar o ZIP e localizar os arquivos de `visuallabs`, `games` e `trilhasb` (o ZIP trouxe `VisualLabs` e `Games`; a pasta `trilhasb` não estava presente).
-- [x] Confirmar a rota oficial da Groq e preparar o uso de segredo sem expor a chave no frontend.
-- [x] Integrar o agente de IA sem alterar efeitos nem o layout existente.
-- [x] Adicionar a seção Learning Labs, com um card para cada HTML de `visuallabs`.
-- [x] Adicionar a seção HTML Games, com um card para cada jogo de `games`.
-- [x] Remover “Acesso dos alunos” e “Admin” do cabeçalho e aumentar a tipografia das opções restantes.
-- [x] Adicionar a seção de trilhas customizável e criar a trilha SpringBoot usando os HTMLs da apresentação Spring Boot disponíveis no projeto, já que `trilhasb` não veio no ZIP.
-- [x] Validar navegação, links, carregamento dos HTMLs e fluxo do agente de IA.
-- [x] Salvar checkpoint final e entregar a versão atualizada.
-- [x] Verificar todas as âncoras do cabeçalho/índice e todos os links dos cards de Learning Labs, HTML Games e Trilhas.
-- [x] Comparar objetivamente os efeitos e o shell visual original e final, separando as mudanças estruturais permitidas das não alteradas.
-- [x] Tornar os scripts `dev`, `build` e `start` compatíveis com PowerShell/Windows sem quebrar Linux/macOS.
-- [x] Validar a correção com checagem, testes e build e salvar um checkpoint atualizado.
-- [x] Tornar o script de analytics condicional para eliminar os erros de `%VITE_ANALYTICS_ENDPOINT%` no console local.
-- [x] Validar, salvar checkpoint e gerar ZIP atualizado com a correção.
+- [x] **Preparação e início controlado pelo professor:** o professor pode criar questões de múltipla escolha ou abertas, definir quantidade de questões, quantidade de opções customizáveis e valor em pontos de cada questão. Após concluir a preparação, a avaliação permanece aguardando até que o professor clique em seu botão próprio para iniciar.
+- [x] **Aviso e painel de acompanhamento da avaliação:** quando o professor iniciar, os alunos recebem toasts avisando sobre o início. O dashboard da avaliação mostra os alunos que já iniciaram, o tempo decorrido e o número de questões confirmadas.
+- [x] **Respostas, dicas e entrega da avaliação:** cada questão respondida exige confirmação, que bloqueia alterações posteriores; o aluno pode solicitar “Dica do professor”, que fornece uma dica sem responder diretamente; após confirmar todas as questões, libera-se “Entregar avaliação” e a tentativa é persistida no banco.
+- [x] **Correção e confirmação da nota:** a ferramenta corrige automaticamente cada questão e envia feedback sobre cada questão ao aluno. Após a correção, o aluno confirma a avaliação e a pontuação digitando a senha de login; a pontuação confirmada fica registrada automaticamente.
+- [x] **Consentimento para corrigir upload:** ao enviar arquivo pelo aluno, perguntar se deseja correção; só se confirmada será executada a correção pelo agente.
+- [x] **Dashboard por turma e perfil do aluno:** implementar dashboard de supervisão por turma, com indicadores de frequência, notas e entrega de trabalhos, e perfil individual por aluno.
+- [x] **Ciclos acadêmicos:** permitir separar frequência, notas e entregas por ciclo (normalmente bimestral e após uma avaliação); incluir no diário um botão para fechar o ciclo, separado de finalizar aula, e impedir alterações em registros vinculados a um ciclo encerrado.
+- [x] **Trabalhos no diário e boletim:** incluir os trabalhos entregues no diário de classe e no boletim do aluno, exibindo entrega, pontuação e feedback, sem gerar nota duplicada automaticamente.
+- [x] **Consulta ao diário:** oferecer opções de visualização/ordenação por ordem alfabética, média e frequência, dentro do ciclo selecionado.
+- [x] **Sessão de duas horas:** ajustar a expiração da sessão para duas horas e corrigir falhas após inatividade que impedem upload e compartilhamento de tela, com renovação/reconexão quando possível e aviso claro de nova autenticação quando necessário.
+- [x] **Ordem individual de questões:** sortear a ordem das questões da avaliação para cada aluno, persistir essa sequência e mantê-la estável ao recarregar ou reentrar, com respostas e correção vinculadas aos IDs.
+- [x] **Meus arquivos:** usuários autenticados podem enviar e baixar arquivos de qualquer tipo, incluindo ZIP; o aluno também pode excluir arquivos; usuários não acessam nem alteram arquivos de outras contas.
+- [x] **Detecção e correção de snippets:** identificar automaticamente a linguagem de programação dos snippets exibidos no chat e permitir avaliação/correção automática do código usando Groq, com retorno contextualizado no chat.
+- [x] **Correção dos uploads no chat via Groq:** substituir o provedor atual da correção de arquivos enviados no chat por Groq e manter o pedido de confirmação do aluno; só iniciar a correção após confirmação explícita.
+- [x] **Modelo e diagnóstico Groq:** substituir o modelo descontinuado pelo modelo de produção atualmente recomendado; distinguir erros de autenticação, permissão, modelo/endpoint, parâmetros, limite e conectividade sem registrar nem revelar a chave; documentar verificação segura e recriação do container.
+- [x] **Horário local do Rio de Janeiro:** definir `America/Sao_Paulo` como fuso padrão do backend e do banco; exibir instantes nesse fuso em todas as telas, interpretar `LocalDateTime` sem offset como horário civil do Rio independentemente do fuso do navegador e preservar corretamente datas sem horário e campos de entrada locais.
+- [x] **Controle remoto Windows com consentimento — código:** durante o compartilhamento de tela, permitir que o professor solicite controle e que o aluno conceda ou negue explicitamente; exibir ao aluno quem controla e oferecer revogação imediata, revogar automaticamente ao parar a captura/desconectar/expirar; usar extensão Chrome e agente nativo Windows Native Messaging sem listener de rede, limitar mouse/teclado a eventos aprovados e não permitir shell, elevação ou execução de processos.
+- [ ] **Validação em Windows:** compilar e testar o agente nativo .NET 8 em Windows com Chrome, verificar instalação/remoção por usuário, prompt local de consentimento, mapeamento no monitor principal e revogação do host em parada/desconexão/expiração antes de distribuir para alunos.
+- [x] **Chat @Groq sem proxy Hibernate detached:** corrigir o acesso lazy a `Mensagem.usuario` no contexto do agente; não enviar a lista de usuários nem o histórico completo do chat a cada pergunta; manter o contexto RAG e permitir responder dúvidas gerais de programação/Spring Boot.
+- [x] **Limite de tokens do @Groq:** limitar pergunta/contexto RAG e tokens de saída para manter requisições dentro dos limites de TPM; reduzir payloads de correção longos; e distinguir erro TPM de corpo muito grande, com orientação apropriada.

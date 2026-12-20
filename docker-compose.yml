@@ -1,46 +1,110 @@
 services:
   postgres:
     image: pgvector/pgvector:pg16
-    container_name: labs_postgres
+    container_name: devops2_postgres
+    command: ["postgres", "-c", "timezone=${APP_TIME_ZONE:-America/Sao_Paulo}"]
+    ports:
+      - "127.0.0.1:5432:5432"
+    restart: unless-stopped
     environment:
       POSTGRES_DB: ${DB_NAME}
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
+      TZ: ${APP_TIME_ZONE:-America/Sao_Paulo}
+
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 10s
       timeout: 5s
-      retries: 10
-    restart: unless-stopped
+      retries: 12
     networks:
-      - labs-net
+      - app-net
+  ollama:
+    image: ollama/ollama:latest
+    container_name: devops2-classroom-ollama
+    restart: always
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - app-net
+
+  backend:
+    build: ./backend
+    container_name: devops2-backend
+    ports:
+      - "8087:8080"
+    restart: unless-stopped
+   # expose:
+    #  - "8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      APP_TIME_ZONE: ${APP_TIME_ZONE:-America/Sao_Paulo}
+      TZ: ${APP_TIME_ZONE:-America/Sao_Paulo}
+      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
+      SPRING_DATASOURCE_USERNAME: ${DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRATION: ${JWT_EXPIRATION:-7200000}
+      FILES_STORAGE_DIRECTORY: /app/user-files
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
+      GROQ_API_KEY: ${GROQ_API_KEY}
+      GROQ_BASE_URL: ${GROQ_BASE_URL:-https://api.groq.com/openai/v1/chat/completions}
+      GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-120b}
+      GROQ_MAX_COMPLETION_TOKENS: ${GROQ_MAX_COMPLETION_TOKENS:-1024}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL}
+      OLLAMA_MODEL: ${OLLAMA_MODEL}
+      LANGCHAIN4J_OLLAMA_BASE_URL: ${OLLAMA_BASE_URL}
+      PGVECTOR_HOST: postgres
+      PGVECTOR_PORT: "5432"
+      SMTP_HOST: ${SMTP_HOST:-mail.professor-anderson.com}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-ticlassroom@professor-anderson.com}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL:-ticlassroom@professor-anderson.com}
+      SMTP_FROM_NAME: ${SMTP_FROM_NAME:-TI Classroom}
+      EMAIL_PIN_TTL_MINUTES: ${EMAIL_PIN_TTL_MINUTES:-15}
+      SCREENSHARE_STUN_URLS: ${SCREENSHARE_STUN_URLS:-stun:stun.l.google.com:19302}
+      SCREENSHARE_TURN_URLS: ${SCREENSHARE_TURN_URLS:-}
+      SCREENSHARE_TURN_SHARED_SECRET: ${SCREENSHARE_TURN_SHARED_SECRET:-}
+      SCREENSHARE_TURN_CREDENTIAL_TTL_SECONDS: ${SCREENSHARE_TURN_CREDENTIAL_TTL_SECONDS:-3600}
+      DOCUMENT_CONVERSION_COMMAND: soffice
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ollama:
+        condition: service_started
+    networks:
+      - app-net
+    volumes:
+      - user_files_data:/app/user-files
 
   frontend:
-    build:
-      context: ./
-      dockerfile: Dockerfile
-      args:
-        VITE_LABS_API_URL: ${VITE_LABS_API_URL:-}
-    container_name: labs_frontend
+    build: ./frontend
+    container_name: devops2-frontend
     environment:
       NODE_ENV: production
       HOST: 0.0.0.0
       PORT: 3000
-      OAUTH_SERVER_URL: ${OAUTH_SERVER_URL:-}
-      GROQ_API_KEY: ${GROQ_API_KEY:-}
     ports:
-      - "3000:3000"
-    
+      - "3007:80"
     restart: unless-stopped
+    
+    depends_on:
+      - backend
     networks:
-      - labs-net
+      - app-net
 
-  
 volumes:
   postgres_data:
+  ollama_data:
+  user_files_data:
 
 networks:
-  labs-net:
+  app-net:
     driver: bridge

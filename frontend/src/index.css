@@ -17,47 +17,47 @@
 
 :root,
 [data-theme='atual'] {
-  --bg-0: #070516;
-  --bg-1: #100a2b;
+  --bg-0: #05070c;
+  --bg-1: #080b14;
   --body-gradient:
-    radial-gradient(48rem 34rem at 88% -6%, rgba(255, 137, 87, 0.27), transparent 61%),
-    radial-gradient(54rem 38rem at 8% 18%, rgba(96, 73, 255, 0.25), transparent 62%),
-    radial-gradient(48rem 34rem at 54% 112%, rgba(190, 68, 255, 0.2), transparent 61%),
+    radial-gradient(60rem 40rem at 12% -10%, rgba(0, 255, 209, 0.16), transparent 60%),
+    radial-gradient(50rem 34rem at 92% 8%, rgba(192, 76, 255, 0.16), transparent 62%),
+    radial-gradient(46rem 30rem at 50% 108%, rgba(124, 255, 79, 0.12), transparent 60%),
     linear-gradient(180deg, var(--bg-1), var(--bg-0));
-  --grid-line: rgba(217, 179, 255, 0.035);
+  --grid-line: rgba(255, 255, 255, 0.028);
 
-  --glass: rgba(121, 92, 221, 0.12);
-  --glass-strong: rgba(154, 119, 255, 0.2);
-  --glass-border: rgba(190, 169, 255, 0.25);
-  --glass-border-lit: rgba(190, 122, 255, 0.62);
-  --surface-a: rgba(104, 76, 197, 0.2);
-  --surface-b: rgba(23, 13, 65, 0.56);
-  --bar-bg: rgba(8, 5, 28, 0.68);
-  --inset-hi: rgba(255, 255, 255, 0.12);
-  --card-shadow: 0 26px 70px -32px rgba(1, 0, 15, 0.98);
+  --glass: rgba(255, 255, 255, 0.045);
+  --glass-strong: rgba(255, 255, 255, 0.08);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-border-lit: rgba(0, 255, 209, 0.38);
+  --surface-a: rgba(255, 255, 255, 0.055);
+  --surface-b: rgba(255, 255, 255, 0.018);
+  --bar-bg: rgba(8, 11, 20, 0.45);
+  --inset-hi: rgba(255, 255, 255, 0.07);
+  --card-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.95);
 
-  --neon: #b58cff; /* lavanda principal */
-  --neon-2: #ff79c8; /* rosa luminoso */
-  --neon-3: #765cff; /* violeta profundo */
-  --neon-4: #ffae72; /* brilho âmbar */
-  --neon-soft: rgba(181, 140, 255, 0.18);
-  --neon-3-soft: rgba(118, 92, 255, 0.2);
+  --neon: #00ffd1; /* ciano fluorescente - primario */
+  --neon-2: #7cff4f; /* verde limao */
+  --neon-3: #c04cff; /* magenta/violeta fluorescente */
+  --neon-4: #ff9f1c; /* ambar */
+  --neon-soft: rgba(0, 255, 209, 0.14);
+  --neon-3-soft: rgba(192, 76, 255, 0.14);
 
-  --txt: #f3efff;
-  --txt-dim: #c3b9e0;
-  --txt-faint: #887ca8;
+  --txt: #eaf6ff;
+  --txt-dim: #9db0c4;
+  --txt-faint: #5f7288;
   --txt-strong: #ffffff;
-  --on-accent: #160b34;
+  --on-accent: #02110e;
 
-  --input-bg: rgba(108, 78, 202, 0.16);
-  --input-bg-focus: rgba(156, 119, 255, 0.22);
-  --option-bg: #160d35;
+  --input-bg: rgba(255, 255, 255, 0.04);
+  --input-bg-focus: rgba(255, 255, 255, 0.06);
+  --option-bg: #0a0f1a;
   --code-bg: rgba(0, 0, 0, 0.45);
   --code-fg: var(--neon-2);
   --quote-bg: rgba(0, 0, 0, 0.2);
-  --title-shadow: 0 0 28px rgba(181, 140, 255, 0.38);
-  --glow-strength: 20px;
-  --radius-card: 0.9rem;
+  --title-shadow: 0 0 26px rgba(0, 255, 209, 0.35);
+  --glow-strength: 18px;
+  --radius-card: 1rem;
 }
 
 /* ---------------- DARK NEON CYBERPUNK ---------------- */
@@ -263,7 +263,7 @@
   .glass-bar {
     background: var(--bar-bg);
     border-color: var(--glass-border);
-    backdrop-filter: blur(24px) saturate(165%);
+    backdrop-filter: blur(20px) saturate(150%);
   }
 
   .card {
@@ -272,7 +272,7 @@
     padding: 1.5rem;
     background: linear-gradient(180deg, var(--surface-a), var(--surface-b));
     border: 1px solid var(--glass-border);
-    backdrop-filter: blur(24px) saturate(170%);
+    backdrop-filter: blur(20px) saturate(155%);
     box-shadow:
       inset 0 1px 0 var(--inset-hi),
       var(--card-shadow);
@@ -513,7 +513,7 @@
 
   .nav-item-active {
     color: var(--neon);
-    background: linear-gradient(90deg, var(--neon-soft), rgba(118, 92, 255, 0.03));
+    background: linear-gradient(90deg, var(--neon-soft), transparent);
     border-color: var(--glass-border-lit);
     box-shadow: inset 2px 0 0 var(--neon), 0 0 26px -12px var(--neon);
   }
@@ -1180,228 +1180,4 @@
 @media (max-width: 380px) {
   .developer-badge { gap: 0.45rem; padding: 0.65rem 0.8rem; }
   .developer-badge-link { font-size: 0.68rem; }
-}
-
-/* =========================================================
-   Dashboard Aurora — linguagem visual moderna
-   ========================================================= */
-.dashboard-shell {
-  isolation: isolate;
-  position: relative;
-  background:
-    radial-gradient(42rem 26rem at 78% 2%, rgba(255, 144, 101, 0.14), transparent 65%),
-    radial-gradient(38rem 28rem at 28% 45%, rgba(104, 77, 255, 0.12), transparent 68%);
-}
-
-.dashboard-shell::after {
-  content: '';
-  position: fixed;
-  width: 24rem;
-  height: 24rem;
-  top: 3rem;
-  right: 8%;
-  z-index: -1;
-  pointer-events: none;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 153, 107, 0.16), transparent 68%);
-  filter: blur(22px);
-  animation: dashboardAurora 12s ease-in-out infinite alternate;
-}
-
-.dashboard-sidebar {
-  width: 16.5rem;
-  border-right-color: rgba(197, 169, 255, 0.18);
-  box-shadow: 16px 0 60px -42px rgba(125, 76, 255, 0.9);
-}
-
-.dashboard-sidebar > div:first-child > div:first-child {
-  min-height: 4.8rem;
-  padding-inline: 1.35rem;
-  background: linear-gradient(135deg, rgba(111, 79, 225, 0.16), transparent);
-}
-
-.dashboard-sidebar nav {
-  padding: 1rem 0.8rem;
-}
-
-.dashboard-sidebar .nav-item {
-  min-height: 2.9rem;
-  padding-inline: 0.85rem;
-  letter-spacing: -0.01em;
-}
-
-.dashboard-sidebar .nav-item svg {
-  transition: transform 0.25s ease, filter 0.25s ease;
-}
-
-.dashboard-sidebar .nav-item:hover svg,
-.dashboard-sidebar .nav-item-active svg {
-  transform: translateX(2px) scale(1.08);
-  filter: drop-shadow(0 0 8px currentColor);
-}
-
-.dashboard-stage {
-  min-width: 0;
-}
-
-.dashboard-topbar {
-  position: relative;
-  padding: 1.25rem clamp(1rem, 3vw, 2.5rem) 1.35rem;
-  background:
-    linear-gradient(110deg, rgba(13, 8, 42, 0.82), rgba(35, 18, 76, 0.42)),
-    var(--bar-bg);
-  border-bottom-color: rgba(206, 174, 255, 0.2);
-  box-shadow: 0 18px 45px -34px rgba(126, 72, 255, 0.95);
-}
-
-.dashboard-topbar::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 139, 211, 0.8), rgba(255, 174, 114, 0.65), transparent);
-  opacity: 0.8;
-}
-
-.dashboard-topbar .chip-info {
-  background: rgba(107, 78, 201, 0.13);
-  border-color: rgba(202, 177, 255, 0.2);
-  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
-}
-
-.dashboard-topbar .chip-info:hover {
-  transform: translateY(-2px);
-  background: rgba(161, 120, 255, 0.2);
-  border-color: rgba(235, 184, 255, 0.5);
-}
-
-.dashboard-content {
-  max-width: 100rem;
-  margin-inline: auto;
-  width: 100%;
-  padding: clamp(1rem, 2.7vw, 2.5rem);
-}
-
-.dashboard-overview {
-  animation: dashboardReveal 0.55s ease both;
-}
-
-.dashboard-overview > section:first-child,
-.dashboard-overview > div:nth-of-type(2) {
-  position: relative;
-}
-
-.dashboard-overview > section:first-child::before {
-  content: 'VISÃO GERAL';
-  display: block;
-  margin-bottom: 0.65rem;
-  color: var(--txt-faint);
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-}
-
-.feature-card,
-.stat-card,
-.lesson-row {
-  overflow: hidden;
-}
-
-.feature-card::before,
-.stat-card::before,
-.lesson-row::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  background: linear-gradient(115deg, rgba(255, 255, 255, 0.1), transparent 28%, rgba(255, 129, 207, 0.08));
-  transition: opacity 0.3s ease;
-}
-
-.feature-card:hover::before,
-.stat-card:hover::before,
-.lesson-row:hover::before {
-  opacity: 1;
-}
-
-.feature-card:hover,
-.stat-card:hover,
-.lesson-row:hover {
-  transform: translateY(-4px);
-  border-color: rgba(222, 172, 255, 0.56);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 18px 45px -28px rgba(174, 95, 255, 0.9),
-    0 0 0 1px rgba(194, 128, 255, 0.14);
-}
-
-.stat-card {
-  min-height: 6.5rem;
-  background: linear-gradient(135deg, rgba(115, 78, 217, 0.24), rgba(25, 14, 68, 0.58));
-}
-
-.stat-card > svg {
-  width: 2.6rem;
-  height: 2.6rem;
-  padding: 0.58rem;
-  border-radius: 0.85rem;
-  background: rgba(255, 255, 255, 0.07);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.13), 0 0 25px -12px currentColor;
-  transition: transform 0.28s ease, box-shadow 0.28s ease;
-}
-
-.stat-card:hover > svg {
-  transform: rotate(-5deg) scale(1.1);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 28px -8px currentColor;
-}
-
-.lesson-row {
-  background: linear-gradient(105deg, rgba(102, 74, 199, 0.2), rgba(21, 12, 57, 0.56));
-  transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
-}
-
-.lesson-row .btn-primary {
-  min-width: 7rem;
-}
-
-.feature-card {
-  transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
-}
-
-.feature-card h3,
-.lesson-row p:first-child,
-.stat-card p.text-2xl {
-  letter-spacing: -0.025em;
-}
-
-@keyframes dashboardAurora {
-  from { transform: translate3d(-18px, 8px, 0) scale(0.94); opacity: 0.65; }
-  to { transform: translate3d(14px, -10px, 0) scale(1.08); opacity: 1; }
-}
-
-@keyframes dashboardReveal {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@media (max-width: 767px) {
-  .dashboard-sidebar {
-    width: min(18rem, 88vw);
-  }
-
-  .dashboard-topbar {
-    padding-top: 0.9rem;
-  }
-
-  .dashboard-content {
-    padding: 1rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dashboard-shell::after,
-  .dashboard-overview {
-    animation: none;
-  }
 }
