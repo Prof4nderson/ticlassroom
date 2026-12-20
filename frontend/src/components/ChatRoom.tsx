@@ -1358,10 +1358,10 @@ const ChatRoom: React.FC<ChatRoomProps> = ({ aula, user, onLeave }) => {
               <img
                 src={user.avatar}
                 alt={`Foto de ${user.nome}`}
-                className="block h-auto w-full object-contain"
+                className="mx-auto block h-auto w-1/2 object-contain"
               />
             ) : (
-              <div className="flex aspect-video w-full items-center justify-center text-4xl font-bold neon">
+                <div className="mx-auto flex aspect-video w-1/2 items-center justify-center text-4xl font-bold neon">
                 {user.nome?.slice(0, 1).toUpperCase() || <UserRound className="h-9 w-9" />}
               </div>
             )}

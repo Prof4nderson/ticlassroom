@@ -151,6 +151,12 @@ public class UsuarioService {
                 .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
     }
 
+    public List<UsuarioResumoResponse> listarAlunosResumo() {
+        return usuarioRepository.findByTipo(TipoUsuario.ALUNO).stream()
+                .map(UsuarioResumoResponse::fromEntity)
+                .toList();
+    }
+
     @Transactional
     public PerfilResponse atualizarPerfil(Long id, PerfilRequest request) {
         Usuario usuario = usuarioRepository.findById(id).orElseThrow(() -> new RuntimeException("Usuário não encontrado"));

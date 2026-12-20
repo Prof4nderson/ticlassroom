@@ -153,6 +153,12 @@ public class AuthController {
         return ResponseEntity.ok(UsuarioResumoResponse.fromEntity(usuario));
     }
 
+    @GetMapping("/classmates")
+    public ResponseEntity<List<UsuarioResumoResponse>> colegasDeTurma(Authentication auth) {
+        usuarioAutenticado(auth);
+        return ResponseEntity.ok(usuarioService.listarAlunosResumo());
+    }
+
     @DeleteMapping("/users/{id}")
     public ResponseEntity<Void> excluirUsuario(@PathVariable Long id, Authentication auth) {
         exigirProfessor(auth);

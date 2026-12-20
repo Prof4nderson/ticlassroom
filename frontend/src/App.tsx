@@ -20,6 +20,7 @@ import LessonPlanner from './components/LessonPlanner';
 import MyTasks from './components/MyTasks';
 import NoticeBoard from './components/NoticeBoard';
 import MyProfile from './components/MyProfile';
+import Blog from './components/Blog';
 import {
   LayoutDashboard,
   Users,
@@ -259,7 +260,7 @@ const DashboardView: React.FC = () => {
               className={`nav-item w-full ${currentPage === 'artigos' ? 'nav-item-active' : ''}`}
             >
               <Newspaper className="w-4 h-4" />
-              Artigos
+              Blog
             </button>
 
             <button
@@ -395,7 +396,7 @@ const DashboardView: React.FC = () => {
               {currentPage === 'downloads' && 'Downloads'}
               {currentPage === 'myfiles' && 'Meus arquivos'}
               {currentPage === 'profile' && 'Meus Dados'}
-              {currentPage === 'artigos' && 'Artigos'}
+              {currentPage === 'artigos' && 'Blog'}
               {currentPage === 'atividades' && 'Atividades'}
               {currentPage === 'grupos' && 'Atividades em grupo'}
               {currentPage === 'admin' && 'Administração'}
@@ -453,37 +454,7 @@ const DashboardView: React.FC = () => {
             </section>
           )}
 
-          {currentPage === 'artigos' && (
-            <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-              {artigos.map((artigo) => (
-                <article key={artigo.id} className="card card-glow flex flex-col justify-between gap-4">
-                  <div>
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="rounded-xl glass p-3"><Newspaper className="h-5 w-5 neon" /></div>
-                      <span className="badge-neon">{artigo.categoria}</span>
-                    </div>
-                    <h2 className="font-semibold mt-4">{artigo.titulo}</h2>
-                    <p className="text-sm txt-dim mt-2">{artigo.resumo}</p>
-                    <div className="flex flex-wrap gap-1.5 mt-3">
-                      {artigo.tags?.map((tag) => (
-                        <span key={tag} className="chip-tag">#{tag}</span>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-between text-xs txt-faint">
-                    <span>{artigo.autor}</span>
-                    <span className="flex items-center gap-1"><Clock className="h-3 w-3" />{artigo.leitura}</span>
-                  </div>
-                  {artigo.link && (
-                    <a href={artigo.link} target="_blank" rel="noreferrer" className="btn-secondary w-full justify-center">
-                      <ExternalLink className="h-4 w-4" /> Ler artigo
-                    </a>
-                  )}
-                </article>
-              ))}
-              {artigos.length === 0 && <p className="card txt-dim">Nenhum artigo publicado ainda.</p>}
-            </section>
-          )}
+          {currentPage === 'artigos' && <Blog />}
 
           {currentPage === 'atividades' && (
             <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
