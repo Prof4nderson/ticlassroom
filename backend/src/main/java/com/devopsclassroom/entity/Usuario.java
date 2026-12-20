@@ -36,7 +36,7 @@ public class Usuario {
     @Column(length = 100)
     private String instituicao;
 
-    @Column(length = 500000)
+    @Column(columnDefinition = "TEXT")
     private String avatar;
 
     @Column(length = 1000)
