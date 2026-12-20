@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "TI Classroom — controle local do aluno",
+  "version": "1.0.0",
+  "description": "Ponte local de controle remoto aprovada pelo aluno para o TI Classroom.",
+  "permissions": ["nativeMessaging"],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://devops2.professor-anderson.com/*",
+        "http://localhost:5173/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ],
+  "background": {
+    "service_worker": "service-worker.js",
+    "type": "module"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}
