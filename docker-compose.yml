@@ -1,10 +1,10 @@
 services:
   postgres:
     image: pgvector/pgvector:pg16
-    container_name: devops2_postgres
+    container_name: ticlassroom_postgres
     command: ["postgres", "-c", "timezone=${APP_TIME_ZONE:-America/Sao_Paulo}"]
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:5439:5432"
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${DB_NAME}
@@ -23,10 +23,10 @@ services:
       - app-net
   ollama:
     image: ollama/ollama:latest
-    container_name: devops2-classroom-ollama
+    container_name: ticlassroom-ollama
     restart: always
     ports:
-      - "11434:11434"
+      - "127.0.0.1:11436:11434"
     volumes:
       - ollama_data:/root/.ollama
     networks:
@@ -34,9 +34,9 @@ services:
 
   backend:
     build: ./backend
-    container_name: devops2-backend
+    container_name: ticlassroom-backend
     ports:
-      - "8087:8080"
+      - "127.0.0.1:8091:8080"
     restart: unless-stopped
    # expose:
     #  - "8080"
@@ -86,13 +86,13 @@ services:
 
   frontend:
     build: ./frontend
-    container_name: devops2-frontend
+    container_name: ticlassroom-frontend
     environment:
       NODE_ENV: production
       HOST: 0.0.0.0
       PORT: 3000
     ports:
-      - "3007:80"
+      - "127.0.0.1:3035:80"
     restart: unless-stopped
     
     depends_on:

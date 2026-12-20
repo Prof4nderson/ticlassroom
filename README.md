@@ -260,5 +260,3 @@ docker compose up -d backend frontend
 ```
 
 A atualização cria a tabela de metadados de arquivos pessoais automaticamente com `SPRING_JPA_HIBERNATE_DDL_AUTO=update`. O volume `user_files_data` não deve ser removido durante limpeza de containers/volumes se os usuários precisarem manter os arquivos.
-#   t i c l a s s r o o m  
- 
