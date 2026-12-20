@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1"
+    />
+    <title>DevPath — Full Stack Java</title>
+    <meta
+      name="description"
+      content="Aprenda Java, Spring Boot, PostgreSQL, React e Vite construindo produtos reais com uma trilha guiada e um agente de estudos."
+    />
+    <meta
+      property="og:title"
+      content="DevPath — Seu próximo nível começa aqui"
+    />
+    <meta
+      property="og:description"
+      content="A rota prática para sair do zero e construir produtos full stack Java."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- THIS IS THE START OF A COMMENT BLOCK, BLOCK TO BE DELETED: Google Fonts here, example:
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    THIS IS THE END OF A COMMENT BLOCK, BLOCK TO BE DELETED -->
+  </head>
+
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+    <script>
+      // Analytics só é carregado quando o ambiente injeta uma URL válida.
+      // Fora do ambiente Manus (ex.: dev local), os placeholders %...% permanecem
+      // e o script é ignorado, evitando erros de rede/MIME no console.
+      (function () {
+        var endpoint = "%VITE_ANALYTICS_ENDPOINT%";
+        var websiteId = "%VITE_ANALYTICS_WEBSITE_ID%";
+        if (endpoint.indexOf("%") === 0 || websiteId.indexOf("%") === 0) return;
+        var script = document.createElement("script");
+        script.defer = true;
+        script.src = endpoint + "/umami";
+        script.setAttribute("data-website-id", websiteId);
+        document.head.appendChild(script);
+      })();
+    </script>
+  </body>
+</html>

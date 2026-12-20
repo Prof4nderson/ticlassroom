@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trilha de Investigação na configuração e arquivos no Windows, auditoria e caça à ameaças (malwares)</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --accent-color: #38bdf8;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --code-bg: #090d16;
+            --success: #22c55e;
+            --danger: #ef4444;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 2px solid #334155;
+            padding-bottom: 20px;
+        }
+
+        header h1 {
+            color: var(--accent-color);
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .module {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .module h2 {
+            color: var(--accent-color);
+            margin-top: 0;
+            font-size: 1.5rem;
+            border-left: 4px solid var(--accent-color);
+            padding-left: 10px;
+        }
+
+        p, li {
+            color: #cbd5e1;
+        }
+
+        ul {
+            padding-left: 20px;
+        }
+
+        pre {
+            background-color: var(--code-bg);
+            color: #38bdf8;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.85rem;
+            border: 1px solid #334155;
+        }
+
+        .interactive-box {
+            background-color: #111827;
+            border: 2px dashed var(--accent-color);
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .interactive-box h3 {
+            color: var(--accent-color);
+            margin-top: 0;
+        }
+
+        button {
+            background-color: var(--accent-color);
+            color: var(--bg-color);
+            border: none;
+            padding: 10px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin: 5px;
+        }
+
+        button:hover {
+            background-color: #0ea5e9;
+        }
+
+        #quiz-result {
+            margin-top: 15px;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .promo-banner {
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+            border: 2px solid #6366f1;
+            border-radius: 10px;
+            padding: 30px;
+            margin-top: 40px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.2);
+        }
+
+        .promo-banner h2 {
+            color: #818cf8;
+            font-size: 1.8rem;
+            margin-top: 0;
+        }
+
+        .promo-banner p {
+            color: #e2e8f0;
+            font-size: 1.1rem;
+            max-width: 700px;
+            margin: 0 auto 20px auto;
+        }
+
+        .cta-btn {
+            display: inline-block;
+            background-color: #6366f1;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 6px;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .cta-btn:hover {
+            background-color: #4f46e5;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Trilha de PowerShell & Análise de Ameaças</h1>
+        <p>Comandos para listar processos, arquivos, conexões de rede. Inspeção, persistência e mitigações baseadas em incidentes reais.</p>
+    </header>
+
+    <!-- Módulo 1 -->
+    <div class="module">
+        <h2>Módulo 1: Mapeamento de Conexões, Processos e Portas</h2>
+        <p>Cruzando conexões ativas com o PID correspondente e mapeando portas abertas em escuta (equivalente avançado ao netstat/ss):</p>
+        <pre>Get-NetTCPConnection | Select-Object LocalPort, RemoteAddress, RemotePort, State, OwningProcess | Group-Object OwningProcess | ForEach-Object {
+    $proc = Get-Process -Id $_.Name -ErrorAction SilentlyContinue
+    [PSCustomObject]@{
+        PID = $_.Name
+        Processo = if ($proc) { $proc.ProcessName } else { "Encerrado/Sistema" }
+        Caminho = if ($proc) { $proc.Path } else { "-" }
+    }
+} | Format-Table -AutoSize
+
+# Monitorando portas em escuta ativa
+Get-NetTCPConnection -State Listen | Select-Object LocalAddress, LocalPort, OwningProcess | Sort-Object LocalPort
+
+# Teste de conectividade real moderno
+Test-NetConnection -ComputerName "192.168.18.8" -Port 5432</pre>
+    </div>
+
+    <!-- Módulo 2 -->
+    <div class="module">
+        <h2>Módulo 2: Configurações de Rede, DNS e Hosts</h2>
+        <p>Verificando o arquivo hosts do sistema e inspeção de proxies globais:</p>
+        <pre># Inspecionar arquivo hosts diretamente pelo PowerShell
+type C:\Windows\System32\drivers\etc\hosts
+
+# Verificação de Proxy via Painel do Windows:
+# Pressione Win + R, digite inetcpl.cpl > aba Conexões > Configurações de LAN.</pre>
+    </div>
+
+    <!-- Módulo 3 -->
+    <div class="module">
+        <h2>Módulo 3: Auditoria de Sistema, Contas e Certificados</h2>
+        <p>Analisando privilégios locais, instâncias pesadas de RAM e certificados SSL/TLS:</p>
+        <pre># Matador de grep/awk: Filtrando processos com mais de 100MB de RAM
+Get-Process | Where-Object WorkingSet -gt 100MB | Select-Object Name, Id, @{Name="RAM (MB)";Expression={"{0:N2}" -f ($_.WorkingSet / 1MB)}}
+
+# Auditoria de contas locais e administradores
+Get-LocalUser | Select-Object Name, Enabled, PasswordRequired, LastLogon
+Get-LocalGroupMember -Group "Administradores" | Select-Object Name, ObjectClass, PrincipalSource
+
+# Inspeção de Certificados SSL/TLS instalados
+Get-ChildItem -Path Cert:\LocalMachine\My | Select-Object Subject, Issuer, NotAfter, Thumbprint
+
+# Regras ativas de Firewall (Inbound Allow)
+Get-NetFirewallRule -Enabled True -Direction Inbound | Where-Object { $_.Action -eq 'Allow' } | Get-NetFirewallPortFilter | Select-Object Protocol, LocalPort, RemotePort</pre>
+    </div>
+
+    <!-- Módulo 4 -->
+    <div class="module">
+        <h2>Módulo 4: Caça a Ameaças em Pastas Críticas (Temp/AppData/Startup)</h2>
+        <p>Identificando artefatos maliciosos em locais de drop comuns e varrendo processos suspeitos:</p>
+        <pre># Processos rodando direto de caminhos temporários ou AppData
+Get-Process | Where-Object { $_.Path -like "*\Temp\*" -or $_.Path -like "*\AppData\*" } | Select-Object Name, Id, Path
+
+# Listar arquivos modificados recentemente na pasta Temp
+Get-ChildItem "C:\Users\Teacher\AppData\Local\Temp" -Recurse -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object Name, LastWriteTime, FullName -First 20
+
+# Verificar Tarefas Agendadas suspeitas (não Microsoft)
+Get-ScheduledTask | Where-Object { $_.Author -notlike "*Microsoft*" } | Select-Object TaskName, State, TaskPath
+
+# Investigar Atalhos Sequestrados (Shortcut Hijacking)
+Get-ChildItem -Path "$env:APPDATA\Microsoft\Internet Explorer\Quick Launch", "$env:USERPROFILE\Desktop" -Filter "*.lnk" | ForEach-Object {
+    $shell = New-Object -ComObject WScript.Shell
+    $shortcut = $shell.CreateShortcut($_.FullName)
+    [PSCustomObject]@{
+        Nome = $_.Name
+        Destino = $shortcut.TargetPath
+        Argumentos = $shortcut.Arguments
+    }
+} | Where-Object Arguments -ne ""</pre>
+    </div>
+
+    <!-- Módulo 5 -->
+    <div class="module">
+        <h2>Módulo 5: Contexto de Mitigação e Resposta a Incidentes</h2>
+        <p><strong>Sintoma:</strong> Navegadores atualizando sozinhos e janelas fantasmas piscando (típico de Browser Hijackers / Adwares como o <em>PUP.Optional.Ask</em>).</p>
+        <ul>
+            <li><strong>Passo 1:</strong> Desconectar da internet imediatamente (cortar C2).</li>
+            <li><strong>Passo 2:</strong> Matar processos travados: <code>Stop-Process -Name "firefox", "chrome", "msedge", "CCleanerBrowser", "msedgewebview2" -Force</code></li>
+            <li><strong>Passo 3:</strong> Executar varredura cirúrgica com Malwarebytes AdwCleaner.</li>
+            <li><strong>Passo 4:</strong> Auditar chaves de registro de inicialização e atalhos.</li>
+        </ul>
+    </div>
+
+    <!-- Interatividade / Quiz -->
+    <div class="interactive-box">
+        <h3>Laboratório Interativo de Fixação</h3>
+        <p>Qual comando do PowerShell listará com precisão cirúrgica os processos cujos executáveis estejam rodando de dentro da pasta Temp ou AppData?</p>
+        <button onclick="verificarResposta('correto')">Get-Process com filtro Temp/AppData</button>
+        <button onclick="verificarResposta('errado')">Get-NetTCPConnection -State Listen</button>
+        <p id="quiz-result"></p>
+    </div>
+
+    <!-- Propaganda do Treinador -->
+    <div class="promo-banner">
+        <h2>Labs Devops Trainer</h2>
+        <p>Quer dominar o PowerShell, Linux, Docker e Kubernetes na prática e sem enrolação? Conheça o <strong>Labs Devops Trainer</strong>, o seu treinador definitivo de comandos para turbinar sua carreira em infraestrutura e segurança.</p>
+        <a href="https://trainer.professor-anderson.com" target="_blank" class="cta-btn">Acessar o Labs Devops Trainer</a>
+    </div>
+</div>
+
+<script>
+    function verificarResposta(opcao) {
+        const resultado = document.getElementById('quiz-result');
+        if (opcao === 'correto') {
+            resultado.style.color = 'var(--success)';
+            resultado.innerHTML = 'Exato! Filtrar o caminho dos processos por <code>*\\Temp\\*</code> ou <code>*\\AppData\\*</code> revela cargas ocultas.';
+        } else {
+            resultado.style.color = 'var(--danger)';
+            resultado.innerHTML = 'Incorreto. O comando de Listen foca em portas abertas na rede, não em binários executando em pastas de usuário.';
+        }
+    }
+</script>
+
+</body>
+</html>

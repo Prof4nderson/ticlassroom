@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@800&family=Manrope:wght@500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Manrope', sans-serif; }
+        .slide-container {
+            width: 1280px;
+            min-height: 720px;
+            background: #FDFBF7;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .header {
+            padding-top: 60px;
+            padding-left: 80px;
+        }
+        h2 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 48px;
+            color: #1D1D2C;
+            margin-bottom: 40px;
+        }
+        .content-wrapper {
+            display: flex;
+            padding-left: 80px;
+            padding-right: 80px;
+            gap: 60px;
+            align-items: flex-start;
+        }
+        .text-section {
+            width: 40%;
+        }
+        .code-section {
+            width: 60%;
+        }
+        .concept-card {
+            background: #FFFFFF;
+            padding-top: 30px;
+            padding-left: 30px;
+            padding-right: 30px;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(29, 29, 44, 0.05);
+            margin-bottom: 30px;
+        }
+        .concept-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 20px;
+            color: #FF6B5F;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        .concept-title i { margin-right: 12px; }
+        .concept-text {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #4A4A5A;
+        }
+        .code-window {
+            background: #1D1D2C;
+            border-radius: 20px;
+            padding-top: 30px;
+            padding-left: 30px;
+            padding-right: 30px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 17px;
+            line-height: 1.5;
+            color: #D1D1E0;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+        .keyword { color: #C678DD; }
+        .annotation { color: #E5C07B; }
+        .highlight { color: #FF6B5F; font-weight: 700; }
+        .comment { color: #5C6370; font-style: italic; }
+        
+        .container-mark {
+            position: absolute;
+            bottom: 40px;
+            right: 40px;
+            width: 100px;
+            height: 100px;
+            opacity: 0.1;
+        }
+    </style>
+</head>
+<body>
+    <div class="slide-container">
+        <div class="header">
+            <h2>O contêiner conecta as dependências</h2>
+        </div>
+        <div class="content-wrapper">
+            <div class="text-section">
+                <div class="concept-card">
+                    <div class="concept-title"><i class="fas fa-sync-alt"></i> IoC & Beans</div>
+                    <p class="concept-text">
+                        <strong>Inversão de Controle:</strong> o Spring assume a responsabilidade de criar e gerenciar o ciclo de vida dos objetos.
+                        <br><br>
+                        <strong>Beans:</strong> são os componentes da sua aplicação que vivem dentro desse contêiner.
+                    </p>
+                </div>
+                <div class="concept-card" style="border-left: 6px solid #8EE4AF;">
+                    <div class="concept-title" style="color: #2D6A4F;"><i class="fas fa-shield-alt"></i> Boa Prática</div>
+                    <p class="concept-text">
+                        A <strong>Injeção por Construtor</strong> torna as dependências explícitas, facilita testes unitários e garante a imutabilidade dos componentes.
+                    </p>
+                </div>
+            </div>
+            <div class="code-section">
+                <div class="code-window">
+                    <pre>
+<span class="annotation">@RestController</span>
+<span class="keyword">public class</span> ProductController {
+    
+    <span class="keyword">private final</span> ProductService service;
+
+    <span class="comment">// O Spring injeta a dependência aqui</span>
+    <span class="keyword">public</span> ProductController(ProductService s) {
+        <span class="keyword">this</span>.service = s;
+    }
+
+    <span class="comment">// ... métodos do controller</span>
+}</pre>
+                </div>
+                <p style="margin-top: 20px; font-size: 14px; color: #A0A0B0; text-align: center;">
+                    Fonte: Spring Framework Reference Documentation
+                </p>
+            </div>
+        </div>
+        <img src="/manus-storage/spring-boot-mark_84180194.png" class="container-mark" alt="Spring Container Mark">
+    </div>
+</body>
+</html>

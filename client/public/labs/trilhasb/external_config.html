@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@800&family=Manrope:wght@500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Manrope', sans-serif; }
+        .slide-container {
+            width: 1280px;
+            min-height: 720px;
+            background: #FDFBF7;
+            position: relative;
+            overflow: hidden;
+        }
+        .header {
+            padding-top: 60px;
+            padding-left: 80px;
+        }
+        h2 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 48px;
+            color: #1D1D2C;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            font-size: 20px;
+            color: #FF6B5F;
+            font-weight: 700;
+            margin-bottom: 40px;
+        }
+        .main-layout {
+            display: flex;
+            padding-left: 80px;
+            padding-right: 80px;
+            gap: 60px;
+            align-items: flex-start;
+        }
+        .config-area {
+            width: 500px;
+        }
+        .env-selector {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .env-badge {
+            padding-top: 10px;
+            padding-left: 20px;
+            padding-right: 20px;
+            height: 45px;
+            background: #FFFFFF;
+            border: 2px solid #E0E0E0;
+            border-radius: 10px;
+            font-weight: 700;
+            color: #A0A0B0;
+            font-size: 14px;
+        }
+        .env-active {
+            background: #1D1D2C;
+            border-color: #1D1D2C;
+            color: #FFFFFF;
+        }
+        .properties-window {
+            background: #FFFFFF;
+            border-radius: 16px;
+            padding-top: 30px;
+            padding-left: 30px;
+            padding-right: 30px;
+            min-height: 280px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.05);
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 18px;
+            line-height: 1.8;
+            color: #1D1D2C;
+            border-top: 8px solid #FF6B5F;
+        }
+        .prop-key { color: #FF6B5F; font-weight: 600; }
+        .prop-val { color: #4A4A5A; }
+        .explanation-area {
+            flex: 1;
+        }
+        .info-card {
+            margin-bottom: 30px;
+        }
+        .info-card h4 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 22px;
+            color: #1D1D2C;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+        }
+        .info-card h4 i { margin-right: 12px; color: #FFD95A; }
+        .info-card p {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #4A4A5A;
+        }
+        .warning-box {
+            background: rgba(255, 107, 95, 0.1);
+            padding-top: 20px;
+            padding-left: 25px;
+            padding-right: 25px;
+            border-radius: 12px;
+            border-left: 4px solid #FF6B5F;
+            margin-top: 20px;
+        }
+        .warning-box p {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1D1D2C;
+        }
+    </style>
+</head>
+<body>
+    <div class="slide-container">
+        <div class="header">
+            <h2>A mesma aplicação, vários ambientes</h2>
+            <p class="subtitle">Configuração externa e perfis</p>
+        </div>
+
+        <div class="main-layout">
+            <div class="config-area">
+                <div class="env-selector">
+                    <div class="env-badge">DEV</div>
+                    <div class="env-badge">TEST</div>
+                    <div class="env-badge env-active">PROD</div>
+                </div>
+                <div class="properties-window">
+                    <div style="color: #A0A0B0; margin-bottom: 15px; font-size: 14px;"># application-prod.properties</div>
+                    <span class="prop-key">server.port</span>=<span class="prop-val">80</span><br>
+                    <span class="prop-key">spring.datasource.url</span>=<span class="prop-val">${DB_URL}</span><br>
+                    <span class="prop-key">logging.level.root</span>=<span class="prop-val">WARN</span>
+                </div>
+            </div>
+
+            <div class="explanation-area">
+                <div class="info-card">
+                    <h4><i class="fas fa-file-code"></i> Arquivos de Propriedades</h4>
+                    <p>Use <code>application.properties</code> ou <code>application.yml</code> para externalizar decisões que mudam fora do código-fonte.</p>
+                </div>
+                <div class="info-card">
+                    <h4><i class="fas fa-users-cog"></i> Perfis (Profiles)</h4>
+                    <p>Perfis como <code>dev</code>, <code>test</code> e <code>prod</code> permitem adaptar a execução, o banco de dados e o nível de logs para cada cenário.</p>
+                </div>
+                <div class="warning-box">
+                    <p><i class="fas fa-exclamation-triangle" style="margin-right: 8px;"></i> Cuidado: Segredos não devem ser gravados no repositório. Use variáveis de ambiente ou gerenciadores de segredos.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

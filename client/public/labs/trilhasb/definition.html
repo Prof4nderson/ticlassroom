@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@800&family=Manrope:wght@500;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Manrope', sans-serif; }
+        .slide-container {
+            width: 1280px;
+            min-height: 720px;
+            background: #FDFBF7;
+            position: relative;
+            overflow: hidden;
+        }
+        .header {
+            padding-top: 60px;
+            padding-left: 80px;
+        }
+        h2 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 48px;
+            color: #1D1D2C;
+            margin-bottom: 20px;
+        }
+        .flow-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-top: 80px;
+            gap: 40px;
+        }
+        .step {
+            text-align: center;
+            width: 250px;
+        }
+        .step-icon {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #FFFFFF;
+            border-radius: 30px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        }
+        .arrow {
+            font-size: 32px;
+            color: #FF6B5F;
+        }
+        .boot-core {
+            width: 180px;
+            height: 180px;
+            background: #1D1D2C;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .boot-core img {
+            width: 100px;
+            height: 100px;
+        }
+        .features-grid {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            margin-top: 100px;
+            padding-left: 80px;
+            padding-right: 80px;
+        }
+        .feature-item {
+            width: 300px;
+        }
+        .feature-title {
+            font-weight: 700;
+            color: #FF6B5F;
+            margin-bottom: 10px;
+            font-size: 20px;
+        }
+        .feature-text {
+            font-size: 16px;
+            color: #4A4A5A;
+            line-height: 1.5;
+        }
+    </style>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="slide-container">
+        <div class="header">
+            <h2>A definição em uma linha</h2>
+        </div>
+        
+        <div class="flow-container">
+            <div class="step">
+                <div class="step-icon">
+                    <i class="fas fa-code-branch fa-3x" style="color: #1D1D2C;"></i>
+                </div>
+                <p style="font-weight: 700;">Código Java + Deps</p>
+            </div>
+            
+            <div class="arrow"><i class="fas fa-chevron-right"></i></div>
+            
+            <div class="step" style="width: 200px;">
+                <div class="boot-core">
+                    <img src="/manus-storage/spring-boot-mark_84180194.png" alt="Spring Boot Core">
+                </div>
+                <p style="font-weight: 800; margin-top: 15px; color: #1D1D2C;">SPRING BOOT</p>
+            </div>
+            
+            <div class="arrow"><i class="fas fa-chevron-right"></i></div>
+            
+            <div class="step">
+                <div class="step-icon" style="background: #8EE4AF;">
+                    <i class="fas fa-rocket fa-3x" style="color: #1D1D2C;"></i>
+                </div>
+                <p style="font-weight: 700;">App Stand-alone</p>
+            </div>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-item">
+                <div class="feature-title">Opinião</div>
+                <p class="feature-text">Defaults sensatos para cenários comuns, reduzindo o tempo de setup.</p>
+            </div>
+            <div class="feature-item">
+                <div class="feature-title">Autoconfiguração</div>
+                <p class="feature-text">Configura beans automaticamente com base nas bibliotecas presentes no classpath.</p>
+            </div>
+            <div class="feature-item">
+                <div class="feature-title">Executável</div>
+                <p class="feature-text">Pode ser iniciado com <code>java -jar</code>, incluindo o servidor (Tomcat) embarcado.</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

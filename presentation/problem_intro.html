@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@800&family=Manrope:wght@500;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Manrope', sans-serif; }
+        .slide-container {
+            width: 1280px;
+            min-height: 720px;
+            background: #FDFBF7;
+            position: relative;
+            overflow: hidden;
+        }
+        .header {
+            padding-top: 60px;
+            padding-left: 80px;
+            padding-right: 80px;
+        }
+        h2 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 48px;
+            color: #1D1D2C;
+            margin-bottom: 40px;
+        }
+        .main-content {
+            display: flex;
+            justify-content: space-between;
+            padding-left: 80px;
+            padding-right: 80px;
+        }
+        .column {
+            width: 45%;
+        }
+        .card {
+            background: #FFFFFF;
+            border-radius: 24px;
+            padding-top: 30px;
+            padding-left: 30px;
+            padding-right: 30px;
+            min-height: 320px;
+            box-shadow: 0 10px 30px rgba(29, 29, 44, 0.05);
+            position: relative;
+        }
+        .card-navy {
+            background: #1D1D2C;
+            color: #FFFFFF;
+        }
+        .label {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+            display: block;
+        }
+        .label-coral { color: #FF6B5F; }
+        .label-mint { color: #8EE4AF; }
+        ul {
+            list-style: none;
+        }
+        li {
+            margin-bottom: 16px;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+        }
+        li i {
+            margin-right: 12px;
+            font-size: 14px;
+        }
+        .quote-box {
+            margin-top: 60px;
+            padding-left: 80px;
+            padding-right: 80px;
+        }
+        blockquote {
+            font-size: 20px;
+            font-style: italic;
+            color: #1D1D2C;
+            border-left: 4px solid #FF6B5F;
+            padding-left: 20px;
+            max-width: 900px;
+        }
+        cite {
+            display: block;
+            margin-top: 10px;
+            font-size: 14px;
+            font-style: normal;
+            color: #A0A0B0;
+        }
+        .blob-small {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: #FFD95A;
+            opacity: 0.1;
+            border-radius: 50%;
+            bottom: -50px;
+            right: -50px;
+        }
+    </style>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="slide-container">
+        <div class="blob-small"></div>
+        <div class="header">
+            <h2>Menos decisões repetitivas, mais código de negócio</h2>
+        </div>
+        <div class="main-content">
+            <div class="column">
+                <div class="card">
+                    <span class="label label-coral">Configuração Manual</span>
+                    <ul>
+                        <li><i class="fas fa-times-circle" style="color: #FF6B5F;"></i> Gerenciar versões de dependências</li>
+                        <li><i class="fas fa-times-circle" style="color: #FF6B5F;"></i> Configurar servidor (Tomcat/Jetty)</li>
+                        <li><i class="fas fa-times-circle" style="color: #FF6B5F;"></i> XML ou Java Config extensos</li>
+                        <li><i class="fas fa-times-circle" style="color: #FF6B5F;"></i> Setup de Banco e Segurança</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="column">
+                <div class="card card-navy">
+                    <span class="label label-mint">Com Spring Boot</span>
+                    <ul>
+                        <li><i class="fas fa-check-circle" style="color: #8EE4AF;"></i> Starters: dependências curadas</li>
+                        <li><i class="fas fa-check-circle" style="color: #8EE4AF;"></i> Servidor embarcado pronto</li>
+                        <li><i class="fas fa-check-circle" style="color: #8EE4AF;"></i> Autoconfiguração inteligente</li>
+                        <li><i class="fas fa-check-circle" style="color: #8EE4AF;"></i> Pronta para produção</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="quote-box">
+            <blockquote style="margin-bottom: 0;">
+                "A ideia não é remover escolhas. É adiar escolhas repetitivas até que elas realmente importem."
+                <cite>Fonte: documentação oficial do Spring Boot</cite>
+            </blockquote>
+        </div>
+    </div>
+</body>
+</html>

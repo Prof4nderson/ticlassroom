@@ -1,0 +1,144 @@
+{
+  "project_info": {
+    "title": "Capa",
+    "created": 1788257413.674,
+    "last_updated": 1788257510.868,
+    "total_slides": 12
+  },
+  "slides": [
+    {
+      "id": "cover",
+      "state": "edited",
+      "pageNum": 1
+    },
+    {
+      "id": "problem_intro",
+      "state": "edited",
+      "pageNum": 2
+    },
+    {
+      "id": "definition",
+      "state": "edited",
+      "pageNum": 3
+    },
+    {
+      "id": "features",
+      "state": "edited",
+      "pageNum": 4
+    },
+    {
+      "id": "starters",
+      "state": "edited",
+      "pageNum": 5
+    },
+    {
+      "id": "anatomy",
+      "state": "edited",
+      "pageNum": 6
+    },
+    {
+      "id": "rest_endpoint",
+      "state": "edited",
+      "pageNum": 7
+    },
+    {
+      "id": "layers",
+      "state": "edited",
+      "pageNum": 8
+    },
+    {
+      "id": "request_flow",
+      "state": "edited",
+      "pageNum": 9
+    },
+    {
+      "id": "di_ioc",
+      "state": "edited",
+      "pageNum": 10
+    },
+    {
+      "id": "external_config",
+      "state": "edited",
+      "pageNum": 11
+    },
+    {
+      "id": "observability_conclusion",
+      "state": "edited",
+      "pageNum": 12
+    }
+  ],
+  "outline": [
+    {
+      "id": "cover",
+      "title": "Capa",
+      "summary": "Título principal e subtítulo da aula visual sobre Spring Boot.",
+      "image_plan": "Use a suitable image if needed"
+    },
+    {
+      "id": "problem_intro",
+      "title": "Menos decisões, mais código",
+      "summary": "Contraste entre a configuração manual e a agilidade do Spring Boot.",
+      "image_plan": "Use a suitable image if needed"
+    },
+    {
+      "id": "definition",
+      "title": "A definição em uma linha",
+      "summary": "Transformação de código Java em aplicação stand-alone executável.",
+      "image_plan": "Use a suitable image if needed"
+    },
+    {
+      "id": "features",
+      "title": "Sete atalhos fundamentais",
+      "summary": "Visão geral das características centrais: auto-config, starters, actuator, etc.",
+      "image_plan": "Use a suitable image if needed"
+    },
+    {
+      "id": "starters",
+      "title": "Starters: Kits de intenção",
+      "summary": "Como os starters organizam dependências por finalidade.",
+      "image_plan": "Use a suitable image if needed"
+    },
+    {
+      "id": "anatomy",
+      "title": "Anatomia da aplicação",
+      "summary": "Exemplo de classe principal com @SpringBootApplication e o método run.",
+      "image_plan": "Use a suitable image if needed"
+    },
+    {
+      "id": "rest_endpoint",
+      "title": "O primeiro endpoint REST",
+      "summary": "Exemplo de @RestController e @GetMapping retornando JSON.",
+      "image_plan": "Use a suitable image if needed"
+    },
+    {
+      "id": "layers",
+      "title": "Arquitetura em camadas",
+      "summary": "Diagrama de responsabilidades: Controller, Service, Repository e Banco.",
+      "image_plan": "Use a suitable image if needed"
+    },
+    {
+      "id": "request_flow",
+      "title": "Ciclo de uma requisição",
+      "summary": "Passo a passo do fluxo de um GET /produtos através das camadas.",
+      "image_plan": "Use a suitable image if needed"
+    },
+    {
+      "id": "di_ioc",
+      "title": "Inversão de Controle e Beans",
+      "summary": "Como o contêiner conecta componentes via injeção por construtor.",
+      "image_plan": "Use a suitable image if needed"
+    },
+    {
+      "id": "external_config",
+      "title": "Configuração externa",
+      "summary": "Uso de application.properties e perfis para diferentes ambientes.",
+      "image_plan": "Use a suitable image if needed"
+    },
+    {
+      "id": "observability_conclusion",
+      "title": "Qualidade e Próximos Passos",
+      "summary": "Observabilidade com Actuator e roteiro de prática para evolução.",
+      "image_plan": "Use a suitable image if needed"
+    }
+  ]
+}

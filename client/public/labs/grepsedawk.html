@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Trindade Sagrada do Unix: grep, sed, awk e a Magia do Texto</title>
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: #131b2e;
+            --accent: #00f0ff;
+            --accent-secondary: #7000ff;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --border: #1e293b;
+            --code-bg: #090d16;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.7;
+            padding: 2rem 1rem;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 3rem 2.5rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+        header { border-bottom: 1px solid var(--border); margin-bottom: 2.5rem; padding-bottom: 1.5rem; }
+        .badge {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--accent-secondary), var(--accent));
+            color: #fff;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 0.35rem 0.8rem;
+            border-radius: 50px;
+            margin-bottom: 1rem;
+        }
+        h1 { font-size: 2.2rem; font-weight: 800; color: #fff; line-height: 1.3; margin-bottom: 1rem; }
+        .meta { font-size: 0.9rem; color: var(--text-muted); display: flex; gap: 1.5rem; }
+        h2 { font-size: 1.5rem; color: #fff; margin-top: 2.5rem; margin-bottom: 1rem; border-left: 4px solid var(--accent); padding-left: 0.75rem; }
+        p { margin-bottom: 1.25rem; color: var(--text-main); }
+        strong { color: #fff; }
+        ul { margin-bottom: 1.25rem; padding-left: 1.5rem; color: var(--text-main); }
+        li { margin-bottom: 0.5rem; }
+        pre {
+            background-color: var(--code-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.25rem;
+            overflow-x: auto;
+            margin: 1.5rem 0;
+            font-family: "Fira Code", Consolas, Monaco, monospace;
+            font-size: 0.9rem;
+            color: #38bdf8;
+        }
+        code {
+            font-family: "Fira Code", Consolas, Monaco, monospace;
+            background-color: var(--code-bg);
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            color: #38bdf8;
+        }
+        footer { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--border); text-align: center; font-size: 0.85rem; color: var(--text-muted); }
+        footer span { color: var(--accent); font-weight: 600; }
+        @media (max-width: 768px) { .container { padding: 1.5rem 1rem; } h1 { font-size: 1.7rem; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="badge">Unix Roots // Labs Edition</div>
+            <h1>A Trindade Sagrada do Unix: grep, sed, awk e a Magia do Texto</h1>
+            <div class="meta">
+                <span>Por Professor Anderson &amp; Gemini</span>
+                <span>Tempo de leitura: 7 min</span>
+            </div>
+        </header>
+
+        <main>
+            <p>Se você perguntar a um desenvolvedor moderno como ele faria para extrair e tratar dados de um arquivo de log com gigabytes de tamanho, a resposta provável envolverá subir um container, escrever um script em Python com bibliotecas complexas ou usar alguma ferramenta pesada de Big Data. Mas quem teve a sorte de beber da fonte com lendas da velha guarda — como o mestre <strong>Júlio Cezar Neves</strong> nos corredores da Dataprev —, sabe que o verdadeiro poder sempre esteve na base da base: o bom e velho ecossistema Unix.</p>
+
+            <p>Manipular texto na linha de comando usando a trindade <strong>grep</strong>, <strong>sed</strong> e <strong>awk</strong> (sem esquecer dos fiéis escudeiros como <code>cut</code>, <code>sort</code> e <code>uniq</code>) é uma aula de eficiência. Enquanto frameworks inteiros consomem gigabytes de RAM para parsear um JSON, uma linha bem escrita de shell processa milhões de linhas usando o equivalente a uma casca de noz de memória.</p>
+
+            <h2>1. O Caçador: <code>grep</code> (Global Regular Expression Print)</h2>
+            <p>O <code>grep</code> é o cão de caça da história. Ele não altera nada, ele não formata; a missão dele é puramente <strong>encontrar padrões</strong>. Munido de Expressões Regulares (Regex), ele penteia arquivos inteiros em frações de segundo.</p>
+            
+            <pre><code># Encontrar todas as tentativas de erro 502 no log do Nginx corporativo
+grep " 502 " /var/log/nginx/access.log</code></pre>
+
+            <p>Quer contar quantos erros aconteceram sem abrir arquivo nenhum? Junte com o <code>wc -c</code> ou <code>wc -l</code> e o trabalho está feito antes de você tirar o dedo do Enter.</p>
+
+            <h2>2. O Cirurgião: <code>sed</code> (Stream Editor)</h2>
+            <p>Se o <code>grep</code> acha o alvo, o <code>sed</code> entra com o bisturi. Ele é um editor de fluxo não-interativo, projetado para fazer <strong>substituições em massa, inserções e deleções</strong> em tempo de execução.</p>
+
+            <p>Lembre-se da clássica escola do Júlio Neves: em vez de abrir um arquivo de configuração de banco de dados pesadíssimo num editor visual, o <code>sed</code> resolve a cirurgia direto no arquivo de texto no servidor de produção:</p>
+
+            <pre><code># Substituir em tempo real todas as ocorrências de "db_old" para "db_prod" num arquivo de config
+sed -i 's/db_old/db_prod/g' application.properties</code></pre>
+
+            <h2>3. O Maestro de Orquestra: <code>awk</code> (Aho, Weinberger e Kernighan)</h2>
+            <p>O <code>awk</code> não é apenas um comando; ele é uma <strong>linguagem de programação completa orientada a varredura de texto estruturado</strong>. Enquanto <code>grep</code> e <code>sed</code> focam em linhas e padrões, o <code>awk</code> enxerga colunas, campos e variáveis matemáticas.</p>
+
+            <p>Se você tem um relatório delimitado por espaços ou vírgulas (como os logs antigos de mainframe ou arquivos CSV brutos), o <code>awk</code> fatia isso por colunas (<code>$1</code>, <code>$2</code>, <code>$3</code>) com uma elegância assustadora:</p>
+
+            <pre><code># Extrair o IP ($1) e o tamanho da resposta ($10) de um log e somar o total de tráfego
+awk '{total += $10} END {print "Tráfego Total (bytes):", total}' /var/log/nginx/access.log</code></pre>
+
+            <h2>Os Fiéis Escudeiros que Não Podem Faltar</h2>
+            <p>Para fechar o cinto de utilidades do bom administrador de sistemas, nunca podemos esquecer dos companheiros que completam o pipeline:</p>
+            <ul>
+                <li><strong><code>cut</code>:</strong> O cortador rápido de colunas por delimitadores simples.</li>
+                <li><strong><code>sort</code>:</strong> Ordena linhas alfabeticamente ou numericamente (essencial antes de usar o <code>uniq</code>).</li>
+                <li><strong><code>uniq -c</code>:</strong> Conta a frequência de linhas repetidas. Perfeito para descobrir quem está fazendo requisições demais no seu servidor.</li>
+            </ul>
+
+            <pre><code># O clássico one-liner para ver os 5 IPs que mais acessaram o servidor hoje:
+awk '{print $1}' /var/log/nginx/access.log | sort | uniq -c | sort -nr | head -n 5</code></pre>
+
+            <h2>Conclusão: A Raiz que Sustenta o Topo</h2>
+            <p>Conhecer ferramentas modernas, containers, orquestradores e frameworks de última geração é essencial. Mas entender a versatilidade do ecossistema Unix é o que diferencia o operador de botões do verdadeiro engenheiro de software e infraestrutura.</p>
+            
+            <p>Como o mestre Júlio Cezar Neves sempre ensinou: em terra de script complexo, quem domina a linha de comando comanda o sistema.</p>
+        </main>
+
+        <footer>
+            <p>Powered by <span>Gemini</span> &amp; Professor Anderson // Labs Architecture &copy; 2026</p>
+        </footer>
+    </div>
+</body>
+</html>

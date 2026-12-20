@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Do BSD ao CORS: Por que o Backend Java Parece uma Fortaleza Medieval</title>
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: #131b2e;
+            --accent: #00f0ff;
+            --accent-secondary: #7000ff;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --border: #1e293b;
+            --code-bg: #090d16;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.7;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 3rem 2.5rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        header {
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 2.5rem;
+            padding-bottom: 1.5rem;
+        }
+
+        .badge {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--accent-secondary), var(--accent));
+            color: #fff;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 0.35rem 0.8rem;
+            border-radius: 50px;
+            margin-bottom: 1rem;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #fff;
+            line-height: 1.3;
+            margin-bottom: 1rem;
+        }
+
+        .meta {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            color: #fff;
+            margin-top: 2.5rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--accent);
+            padding-left: 0.75rem;
+        }
+
+        p {
+            margin-bottom: 1.25rem;
+            color: var(--text-main);
+        }
+
+        strong {
+            color: #fff;
+        }
+
+        ul {
+            margin-bottom: 1.25rem;
+            padding-left: 1.5rem;
+            color: var(--text-main);
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        pre {
+            background-color: var(--code-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.25rem;
+            overflow-x: auto;
+            margin: 1.5rem 0;
+            font-family: "Fira Code", Consolas, Monaco, monospace;
+            font-size: 0.9rem;
+            color: #38bdf8;
+        }
+
+        code {
+            font-family: "Fira Code", Consolas, Monaco, monospace;
+            background-color: var(--code-bg);
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            color: #38bdf8;
+        }
+
+        footer {
+            margin-top: 3rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        footer span {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1.5rem 1rem;
+            }
+            h1 {
+                font-size: 1.7rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <div class="badge">Artigos // Java Senior Ninja</div>
+            <h1>Do BSD ao CORS: Por que o Backend Java Parece uma Fortaleza Medieval</h1>
+            <div class="meta">
+                <span>Por Professor Anderson &amp; Gemini</span>
+                <span>Tempo de leitura: 5 min</span>
+            </div>
+        </header>
+
+        <main>
+            <p>Para quem começou na época do mIRC, das guerras de scripts e dos sistemas BSD rodando na unha, a sensação de configurar um ambiente era clara: você estava construindo uma fortaleza. Cada porta fechada, cada regra de firewall rigorosa e cada política de acesso estipulada significava que seu servidor era um bunker. Raros eram os malandros que conseguiam derrubar o sistema.</p>
+
+            <p>Hoje, quando vejo alunos chegando quase desistindo de programar em Java só porque esbarram no famigerado erro de <strong>CORS (Cross-Origin Resource Sharing)</strong> ao tentar conectar o front-end (com Vite) a uma API Spring Boot, o sentimento é exatamente o mesmo. Parece que o ecossistema está ativamente conspirando contra o desenvolvedor.</p>
+
+            <p>Mas a verdade é bem mais simples: o CORS não é um bug, nem um capricho do seu framework. Ele é o descendente direto daquela velha escola de segurança implacável.</p>
+
+            <h2>A Grande Ilusão do "Tudo Conectado"</h2>
+            <p>Quando um aluno cria um back-end em Java e uma aplicação web no Vite, ele assume que, por estar tudo rodando na mesma máquina (geralmente no <code>localhost</code>), a conversa deveria fluir livremente. O navegador, no entanto, pensa diferente.</p>
+
+            <p>Na arquitetura da web moderna, o navegador age como um xerife paranoico. Diferente de um client TCP puro ou de um script de terminal antigo, o browser roda código de terceiros baixados da internet o tempo todo. Para evitar que um site malicioso roube dados de outra aplicação onde você está autenticado (como seu banco ou seu painel corporativo), o navegador inventou a <strong>Same-Origin Policy</strong> (Política de Mesma Origem).</p>
+
+            <p>É aqui que entra o CORS. Ele é o protocolo que diz: <em>"Olha, navegador, eu sei que você não confia em ninguém por padrão, mas este servidor aqui autoriza explicitamente requisições vindas daquele endereço ali"</em>.</p>
+
+            <h2>A Batalha Clássica: Vite vs. Spring Boot</h2>
+            <p>O choque cultural costuma acontecer em duas frentes que os desenvolvedores modernos enfrentam:</p>
+            <ul>
+                <li><strong>A porta trocada é uma fronteira:</strong> O seu front-end no Vite roda geralmente na porta <code>5173</code>, enquanto o seu Java/Spring Boot está na <code>8080</code>. Para o navegador, isso já basta para decretar: são origens completamente diferentes, barreiras ativadas!</li>
+                <li><strong>O ataque preventivo (Preflight):</strong> Antes de mandar a requisição real (um POST ou PUT, por exemplo), o navegador dispara um "balão de ensaio" usando o método <code>OPTIONS</code>. É o equivalente digital a gritar da divisa: <em>"Quem vive aí? Posso entrar?"</em>. Se o back-end em Java não responder com os cabeçalhos corretos de CORS, o navegador bloqueia a resposta antes mesmo de o código ver a cor dos dados.</li>
+            </ul>
+
+            <h2>Como Configurar a Fortaleza sem Perder os Cabelos</h2>
+            <p>Assim como nos velhos tempos do BSD, onde a gente não abafava o servidor deixando tudo liberado, a solução para o CORS nunca deve ser "desligar a segurança". A ideia é configurar a alfândega corretamente no Spring Boot:</p>
+
+            <pre><code>@Configuration
+public class WebConfig implements WebMvcConfigurer {
+    @Override
+    public void addCorsMappings(CorsRegistry registry) {
+        registry.addMapping("/api/**")
+            .allowedOrigins("http://localhost:5173")
+            .allowedMethods("GET", "POST", "PUT", "DELETE");
+    }
+}</code></pre>
+
+            <h2>O Jeito "Ninja" no Desenvolvimento: O Proxy do Vite</h2>
+            <p>Outra carta na manga que evita dor de cabeça durante o desenvolvimento local é usar o próprio Vite como um túnel alfandegário através do <code>server.proxy</code>:</p>
+
+            <pre><code>export default defineConfig({
+  server: {
+    proxy: {
+      '/api': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+      },
+    },
+  },
+})</code></pre>
+
+            <h2>Conclusão: Segurança Nunca Foi Fácil, Mas É Necessária</h2>
+            <p>A frustração com o CORS é perfeitamente compreensível para quem está começando. Queremos apenas fazer o código rodar e ver a tela acender.</p>
+
+            <p>Porém, olhar para essas barreiras com a mentalidade de quem configurava redes antigas muda o jogo. O CORS não está ali para atormentar a sua segunda-feira; ele é o firewall silencioso que impede que a sua aplicação web vire casa da mãe Joana. Portanto, da próxima vez que seus alunos esbarrarem no erro de CORS, diga a eles: <em>parabéns, o seu sistema agora tem uma fortaleza de verdade</em>.</p>
+        </main>
+
+        <footer>
+            <p>Powered by <span>Gemini</span> &amp; Professor Anderson // Labs Architecture &copy; 2026</p>
+        </footer>
+    </div>
+
+</body>
+</html>

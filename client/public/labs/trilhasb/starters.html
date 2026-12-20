@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@800&family=Manrope:wght@500;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Manrope', sans-serif; }
+        .slide-container {
+            width: 1280px;
+            min-height: 720px;
+            background: #FDFBF7;
+            position: relative;
+            overflow: hidden;
+        }
+        .header {
+            padding-top: 60px;
+            padding-left: 80px;
+        }
+        h2 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 48px;
+            color: #1D1D2C;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            font-size: 20px;
+            color: #4A4A5A;
+            margin-bottom: 40px;
+        }
+        .modular-viz {
+            position: relative;
+            height: 400px;
+            margin-top: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .core-app {
+            width: 160px;
+            height: 160px;
+            background: #1D1D2C;
+            border-radius: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #FFFFFF;
+            z-index: 10;
+            box-shadow: 0 20px 40px rgba(29, 29, 44, 0.2);
+        }
+        .core-app i { font-size: 48px; margin-bottom: 10px; color: #FF6B5F; }
+        .starter-kit {
+            position: absolute;
+            width: 280px;
+            background: #FFFFFF;
+            padding-top: 20px;
+            padding-left: 20px;
+            padding-right: 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .kit-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        .kit-info h4 { font-size: 16px; color: #1D1D2C; margin-bottom: 4px; }
+        .kit-info p { font-size: 13px; color: #707080; }
+        
+        /* Positioning kits */
+        .kit-1 { top: 20px; left: 200px; border-left: 6px solid #FF6B5F; }
+        .kit-2 { top: 20px; right: 200px; border-left: 6px solid #8EE4AF; }
+        .kit-3 { bottom: 20px; left: 200px; border-left: 6px solid #FFD95A; }
+        .kit-4 { bottom: 20px; right: 200px; border-left: 6px solid #6C63FF; }
+
+        .footer-note {
+            margin-top: 60px;
+            padding-left: 80px;
+            padding-right: 80px;
+            text-align: center;
+        }
+        .highlight-box {
+            display: inline-block;
+            background: #1D1D2C;
+            color: #FFFFFF;
+            padding-top: 15px;
+            padding-left: 30px;
+            padding-right: 30px;
+            border-radius: 50px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="slide-container">
+        <div class="header">
+            <h2>Starters são kits de intenção</h2>
+            <p class="subtitle">Você declara a finalidade; o Spring Boot resolve a complexidade.</p>
+        </div>
+
+        <div class="modular-viz">
+            <div class="core-app">
+                <i class="fas fa-cube"></i>
+                <span style="font-weight: 700; font-size: 14px;">SUA APP</span>
+            </div>
+
+            <!-- Starter Kits -->
+            <div class="starter-kit kit-1">
+                <div class="kit-icon" style="background: rgba(255, 107, 95, 0.1); color: #FF6B5F;">
+                    <i class="fas fa-globe"></i>
+                </div>
+                <div class="kit-info">
+                    <h4>spring-boot-starter-web</h4>
+                    <p>HTTP, REST e Jackson JSON</p>
+                </div>
+            </div>
+
+            <div class="starter-kit kit-2">
+                <div class="kit-icon" style="background: rgba(142, 228, 175, 0.1); color: #2D6A4F;">
+                    <i class="fas fa-database"></i>
+                </div>
+                <div class="kit-info">
+                    <h4>spring-boot-starter-data-jpa</h4>
+                    <p>Persistência e Hibernate</p>
+                </div>
+            </div>
+
+            <div class="starter-kit kit-3">
+                <div class="kit-icon" style="background: rgba(255, 217, 90, 0.1); color: #B8860B;">
+                    <i class="fas fa-check-double"></i>
+                </div>
+                <div class="kit-info">
+                    <h4>spring-boot-starter-validation</h4>
+                    <p>Bean Validation (Hibernate Validator)</p>
+                </div>
+            </div>
+
+            <div class="starter-kit kit-4">
+                <div class="kit-icon" style="background: rgba(108, 99, 255, 0.1); color: #6C63FF;">
+                    <i class="fas fa-vial"></i>
+                </div>
+                <div class="kit-info">
+                    <h4>spring-boot-starter-test</h4>
+                    <p>JUnit, Mockito e AssertJ</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-note">
+            <div class="highlight-box">
+                Regra mental: starter organiza o ponto de partida; não substitui o entendimento das dependências.
+            </div>
+        </div>
+    </div>
+</body>
+</html>

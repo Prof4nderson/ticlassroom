@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@800&family=Manrope:wght@500;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Manrope', sans-serif; }
+        .slide-container {
+            width: 1280px;
+            min-height: 720px;
+            background: #1D1D2C;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .bg-visual {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 800px;
+            height: 720px;
+            object-fit: cover;
+            opacity: 0.2;
+            z-index: 0;
+            mask-image: linear-gradient(to left, black, transparent);
+            -webkit-mask-image: linear-gradient(to left, black, transparent);
+        }
+        .header {
+            padding-top: 60px;
+            padding-left: 80px;
+            z-index: 1;
+        }
+        h2 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 48px;
+            color: #FFFFFF;
+            margin-bottom: 10px;
+        }
+        .eyebrow {
+            color: #FF6B5F;
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            display: block;
+        }
+        .main-content {
+            display: flex;
+            padding-left: 80px;
+            padding-right: 80px;
+            padding-top: 40px;
+            gap: 60px;
+            z-index: 1;
+        }
+        .column {
+            width: 50%;
+        }
+        .section-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 24px;
+            color: #FFD95A;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+        }
+        .section-title i { margin-right: 12px; }
+        .list-item {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: flex-start;
+        }
+        .bullet {
+            width: 8px;
+            height: 8px;
+            background: #FF6B5F;
+            border-radius: 50%;
+            margin-top: 8px;
+            margin-right: 16px;
+            flex-shrink: 0;
+        }
+        .item-text {
+            color: #FFFFFF;
+            font-size: 18px;
+            line-height: 1.5;
+        }
+        .item-text strong { color: #8EE4AF; }
+        
+        .roadmap {
+            background: rgba(255, 255, 255, 0.05);
+            padding-top: 30px;
+            padding-left: 30px;
+            padding-right: 30px;
+            border-radius: 24px;
+        }
+        .step {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            color: #A0A0B0;
+            font-size: 16px;
+        }
+        .step-num {
+            width: 28px;
+            height: 28px;
+            background: #FF6B5F;
+            color: #1D1D2C;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            margin-right: 15px;
+            font-size: 14px;
+        }
+        .footer {
+            margin-top: auto;
+            padding-top: 40px;
+            padding-left: 80px;
+            padding-right: 80px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1;
+        }
+        .refs { color: #5C6370; font-size: 14px; }
+        .mark-small { width: 40px; height: 40px; }
+    </style>
+</head>
+<body>
+    <div class="slide-container">
+        <img src="/manus-storage/spring-boot-observability_ad33b512.png" class="bg-visual" alt="Observability Background">
+        
+        <div class="header">
+            <span class="eyebrow">Qualidade e Operação</span>
+            <h2>Uma API saudável evolui com método</h2>
+        </div>
+
+        <div class="main-content">
+            <div class="column">
+                <div class="section-title"><i class="fas fa-microscope"></i> Qualidade & Observabilidade</div>
+                <div class="list-item">
+                    <div class="bullet"></div>
+                    <div class="item-text"><strong>Qualidade:</strong> Testar comportamento, validar entradas e tratar erros de forma centralizada.</div>
+                </div>
+                <div class="list-item">
+                    <div class="bullet"></div>
+                    <div class="item-text"><strong>Operação:</strong> Registrar logs úteis, medir o que importa e expor health checks.</div>
+                </div>
+                <div class="list-item">
+                    <div class="bullet"></div>
+                    <div class="item-text"><strong>Actuator:</strong> Apoia a visibilidade do sistema, mas a segurança dos endpoints é sua responsabilidade.</div>
+                </div>
+            </div>
+
+            <div class="column">
+                <div class="roadmap">
+                    <div class="section-title" style="color: #8EE4AF;"><i class="fas fa-map-signs"></i> Próximos Passos</div>
+                    <div class="step"><div class="step-num">1</div> Criar o projeto com dependências curadas</div>
+                    <div class="step"><div class="step-num">2</div> Construir um endpoint REST funcional</div>
+                    <div class="step"><div class="step-num">3</div> Separar regra de negócio e persistência</div>
+                    <div class="step"><div class="step-num">4</div> Configurar ambientes sem expor segredos</div>
+                    <div class="step"><div class="step-num">5</div> Testar, observar e evoluir continuamente</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="refs">
+                Spring Boot Reference Documentation · Spring Framework Reference Documentation
+            </div>
+            <img src="/manus-storage/spring-boot-mark_84180194.png" class="mark-small" alt="Mark">
+        </div>
+    </div>
+</body>
+</html>

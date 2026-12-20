@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@800&family=Manrope:wght@500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Manrope', sans-serif; }
+        .slide-container {
+            width: 1280px;
+            min-height: 720px;
+            background: #1D1D2C;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .header {
+            padding-top: 60px;
+            padding-left: 80px;
+        }
+        h2 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 48px;
+            color: #FFFFFF;
+            margin-bottom: 40px;
+        }
+        .content-wrapper {
+            display: flex;
+            flex: 1;
+            padding-left: 80px;
+            padding-right: 80px;
+            gap: 60px;
+        }
+        .code-section {
+            width: 60%;
+        }
+        .info-section {
+            width: 40%;
+            color: #FFFFFF;
+        }
+        .code-window {
+            background: #2D2D3F;
+            border-radius: 16px;
+            padding-top: 20px;
+            padding-left: 30px;
+            padding-right: 30px;
+            min-height: 400px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 18px;
+            line-height: 1.6;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        .code-header {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        .dot { width: 12px; height: 12px; border-radius: 50%; }
+        .red { background: #FF5F56; }
+        .yellow { background: #FFBD2E; }
+        .green { background: #27C93F; }
+        
+        .keyword { color: #C678DD; }
+        .annotation { color: #E5C07B; }
+        .string { color: #98C379; }
+        .comment { color: #5C6370; }
+        .class-name { color: #61AFEF; }
+
+        .explanation-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding-top: 30px;
+            padding-left: 30px;
+            padding-right: 30px;
+            margin-bottom: 30px;
+        }
+        .json-preview {
+            background: #000000;
+            border-radius: 12px;
+            padding-top: 20px;
+            padding-left: 20px;
+            padding-right: 20px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 16px;
+            color: #8EE4AF;
+        }
+        .label {
+            color: #FF6B5F;
+            font-weight: 700;
+            font-size: 14px;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="slide-container">
+        <div class="header">
+            <h2>O primeiro endpoint REST</h2>
+        </div>
+        <div class="content-wrapper">
+            <div class="code-section">
+                <div class="code-window">
+                    <div class="code-header">
+                        <div class="dot red"></div>
+                        <div class="dot yellow"></div>
+                        <div class="dot green"></div>
+                    </div>
+                    <pre>
+<span class="annotation">@RestController</span>
+<span class="annotation">@RequestMapping</span>(<span class="string">"/produtos"</span>)
+<span class="keyword">public class</span> <span class="class-name">ProductController</span> {
+
+    <span class="annotation">@GetMapping</span>
+    <span class="keyword">public</span> List&lt;String&gt; listar() {
+        <span class="keyword">return</span> List.of(<span class="string">"Caderno"</span>, <span class="string">"Caneta"</span>);
+    }
+}</pre>
+                </div>
+            </div>
+            <div class="info-section">
+                <div class="explanation-card">
+                    <span class="label">Como funciona</span>
+                    <p style="margin-bottom: 20px; line-height: 1.6;">A anotação <code>@RestController</code> combina <code>@Controller</code> e <code>@ResponseBody</code>, indicando que o retorno dos métodos deve ser serializado diretamente no corpo da resposta.</p>
+                </div>
+                <div class="explanation-card">
+                    <span class="label">Resposta JSON Automática</span>
+                    <div class="json-preview">
+                        [<br>
+                        &nbsp;&nbsp;"Caderno",<br>
+                        &nbsp;&nbsp;"Caneta"<br>
+                        ]
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
