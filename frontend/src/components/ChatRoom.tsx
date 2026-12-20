@@ -1352,6 +1352,22 @@ const ChatRoom: React.FC<ChatRoomProps> = ({ aula, user, onLeave }) => {
       {/* Sidebar - Presentes */}
       <div className="w-64 glass-bar border-r flex flex-col">
         <div className="p-4 border-b divider">
+          <h2 className="text-lg font-semibold title-glow">TI Classroom</h2>
+          <div className="mt-3 w-full overflow-hidden rounded-xl border border-white/10 bg-black/10">
+            {user.avatar ? (
+              <img
+                src={user.avatar}
+                alt={`Foto de ${user.nome}`}
+                className="block h-auto w-full object-contain"
+              />
+            ) : (
+              <div className="flex aspect-video w-full items-center justify-center text-4xl font-bold neon">
+                {user.nome?.slice(0, 1).toUpperCase() || <UserRound className="h-9 w-9" />}
+              </div>
+            )}
+          </div>
+        </div>
+        <div className="p-4 border-b divider">
           <h3 className="text-xs font-semibold txt-dim uppercase tracking-wider flex items-center gap-2">
             <Users className="w-4 h-4 neon"/>
             Presentes ({Object.keys(presentes).length})
