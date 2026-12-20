@@ -189,7 +189,7 @@ const DashboardView: React.FC = () => {
 
   // 4. Interface Principal
   return (
-    <div className="min-h-screen flex flex-col md:flex-row">
+    <div className="min-h-screen flex flex-col md:flex-row dashboard-shell">
       {/* 📱 BARRA SUPERIOR MOBILE */}
       <div className="md:hidden flex items-center justify-between p-4 glass-bar border-b divider z-50">
         <div className="flex items-center gap-2">
@@ -206,7 +206,7 @@ const DashboardView: React.FC = () => {
 
       {/* 💻 SIDEBAR */}
       <aside
-        className={`
+        className={`dashboard-sidebar
           fixed md:static inset-y-0 left-0 z-40 w-64 glass-bar sidebar-mobile border-r flex flex-col justify-between transition-transform duration-300 ease-in-out
           ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}
         `}
@@ -352,8 +352,8 @@ const DashboardView: React.FC = () => {
       )}
 
       {/* 📄 CONTEÚDO PRINCIPAL */}
-      <div className="flex-1 overflow-x-hidden min-w-0">
-        <header className="p-4 md:p-6 border-b divider glass-bar">
+      <div className="flex-1 overflow-x-hidden min-w-0 dashboard-stage">
+        <header className="p-4 md:p-6 border-b divider glass-bar dashboard-topbar">
           <div className="flex flex-wrap items-center gap-2 mb-3">
             <span className="chip-info">
               <Building2 className="h-3.5 w-3.5 neon" />
@@ -400,7 +400,7 @@ const DashboardView: React.FC = () => {
           </div>
         </header>
 
-        <main className="p-4 md:p-6">
+        <main className="p-4 md:p-6 dashboard-content">
           {currentPage === 'planner' && (
             <LessonPlanner
               isProfessor={user.tipo === 'PROFESSOR' || user.tipo === 'ADMIN'}
@@ -499,7 +499,7 @@ const DashboardView: React.FC = () => {
           )}
 
           {currentPage === 'dashboard' && (
-            <div className="space-y-6">
+            <div className="space-y-6 dashboard-overview">
               <NoticeBoard isProfessor={user.tipo === 'PROFESSOR' || user.tipo === 'ADMIN'} />
 
               <section className="mb-8">
@@ -512,7 +512,7 @@ const DashboardView: React.FC = () => {
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   {trilhas.map((trilha) => (
-                    <article key={trilha.id} className="card border border-cyan-400/10 hover:border-cyan-400/30 transition-colors">
+                    <article key={trilha.id} className="card feature-card border border-cyan-400/10 hover:border-cyan-400/30 transition-colors">
                       <div className="flex items-start justify-between gap-3">
                         <h3 className="font-semibold">{trilha.titulo}</h3>
                         <span className="text-xs neon-violet">{trilha.nivel}</span>
@@ -527,28 +527,28 @@ const DashboardView: React.FC = () => {
               </section>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="card flex items-center gap-3">
+                <div className="card stat-card flex items-center gap-3">
                   <BookOpen className="w-8 h-8 neon shrink-0" />
                   <div>
                     <p className="text-2xl font-bold">{cursos.length}</p>
                     <p className="text-sm txt-dim">Cursos</p>
                   </div>
                 </div>
-                <div className="card flex items-center gap-3">
+                <div className="card stat-card flex items-center gap-3">
                   <Users className="w-8 h-8 neon-lime shrink-0" />
                   <div>
                     <p className="text-2xl font-bold">{alunos.length}</p>
                     <p className="text-sm txt-dim">Alunos</p>
                   </div>
                 </div>
-                <div className="card flex items-center gap-3">
+                <div className="card stat-card flex items-center gap-3">
                   <MessageSquare className="w-8 h-8 neon-violet shrink-0" />
                   <div>
                     <p className="text-2xl font-bold">{aulas.length}</p>
                     <p className="text-sm txt-dim">Aulas Ativas</p>
                   </div>
                 </div>
-                <div className="card flex items-center gap-3">
+                <div className="card stat-card flex items-center gap-3">
                   <Calendar className="w-8 h-8 neon-amber shrink-0" />
                   <div>
                     <p className="text-2xl font-bold">0</p>
@@ -561,7 +561,7 @@ const DashboardView: React.FC = () => {
                 <h2 className="text-lg font-semibold mb-4 title-glow">Aulas em Andamento</h2>
                 <div className="space-y-3">
                   {aulas.map((aula) => (
-                    <div key={aula.id} className="card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div key={aula.id} className="card lesson-row flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                       <div className="flex items-center gap-4">
                         <div
                           className={

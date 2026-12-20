@@ -2,3 +2,20 @@ node_modules/
 
 # Secrets and runtime configuration
 .env
+.env.*
+!.env.example
+
+# User uploads and private filesystem data
+backend/user-files/
+backend/uploads/
+user-files/
+uploads/
+
+# Build artifacts
+backend/target/
+frontend/dist/
+
+# Windows Native Messaging host build artifacts
+windows-control-agent/**/bin/
+windows-control-agent/**/obj/
+windows-control-agent/publish/
