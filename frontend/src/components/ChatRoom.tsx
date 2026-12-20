@@ -157,6 +157,8 @@ const ChatRoom: React.FC<ChatRoomProps> = ({ aula, user, onLeave }) => {
   const [revisandoCodigoId, setRevisandoCodigoId] = useState<number | null>(null);
   const [aiAgentName, setAiAgentName] = useState<'Coder' | 'Groq'>('Coder');
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [hoverProfile, setHoverProfile] = useState<{ name: string; avatar?: string; x: number; y: number } | null>(null);
+  const hoverTimerRef = useRef<number | null>(null);
   const [inputText, setInputText] = useState('');
   const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
   const [presentes, setPresentes] = useState<Record<number, string>>({});
@@ -1661,6 +1663,7 @@ const ChatRoom: React.FC<ChatRoomProps> = ({ aula, user, onLeave }) => {
               msg.usuarioTipo ||
               (msg as any).tipoUsuario ||
               (msg as any).usuario?.tipo;
+            const autorAvatar = msg.usuarioAvatar || (msg as any).usuario?.avatar;
 
             // Comparação blindada contra diferenças de tipo ou chave
             const ehMinha =
@@ -1684,6 +1687,23 @@ const ChatRoom: React.FC<ChatRoomProps> = ({ aula, user, onLeave }) => {
                 >
                   {!ehMinha && (
                     <p
+                      onMouseEnter={(event) => {
+                        if (autorTipo === 'AI') return;
+                        if (hoverTimerRef.current) window.clearTimeout(hoverTimerRef.current);
+                        const target = event.currentTarget;
+                        hoverTimerRef.current = window.setTimeout(() => {
+                          const rect = target.getBoundingClientRect();
+                          setHoverProfile({ name: autorNome, avatar: autorAvatar, x: Math.min(window.innerWidth - 236, rect.left), y: Math.min(window.innerHeight - 150, rect.bottom + 10) });
+                        }, 3000);
+                      }}
+                      onMouseMove={(event) => {
+                        if (hoverProfile?.name === autorNome) setHoverProfile((current) => current ? { ...current, x: Math.min(window.innerWidth - 236, event.clientX + 14), y: Math.min(window.innerHeight - 150, event.clientY + 14) } : current);
+                      }}
+                      onMouseLeave={() => {
+                        if (hoverTimerRef.current) window.clearTimeout(hoverTimerRef.current);
+                        hoverTimerRef.current = null;
+                        setHoverProfile(null);
+                      }}
                       className={`text-xs font-medium mb-1 ${
                         autorTipo === 'AI' ? 'neon-violet' : 'neon'
                       }`}
@@ -1762,6 +1782,12 @@ const ChatRoom: React.FC<ChatRoomProps> = ({ aula, user, onLeave }) => {
             );
           })}
 
+          {hoverProfile && (
+            <div className="profile-hover-card" style={{ left: hoverProfile.x, top: hoverProfile.y }} role="status">
+              {hoverProfile.avatar ? <img src={hoverProfile.avatar} alt="" className="profile-hover-avatar" /> : <div className="profile-hover-avatar profile-hover-fallback">{hoverProfile.name.slice(0, 1).toUpperCase()}</div>}
+              <div><p className="font-semibold text-sm">{hoverProfile.name}</p><p className="text-[11px] txt-faint">Aluno da turma</p></div>
+            </div>
+          )}
           {isAiThinking && (
             <div className="flex justify-start">
               <div className="bubble-ai max-w-[70%] rounded-2xl px-4 py-3 flex items-center gap-2">

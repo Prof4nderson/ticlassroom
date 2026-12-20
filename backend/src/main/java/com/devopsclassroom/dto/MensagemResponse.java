@@ -20,6 +20,7 @@ public class MensagemResponse {
     private Long usuarioId;
     private String usuarioNome;
     private String usuarioTipo;
+    private String usuarioAvatar;
     private LocalDateTime criadoEm;
     private Long replyToId;
     private String replyToNome;
@@ -46,6 +47,7 @@ public class MensagemResponse {
             dto.usuarioTipo = mensagem.getUsuario().getTipo() != null
                     ? mensagem.getUsuario().getTipo().name()
                     : null;
+            dto.usuarioAvatar = mensagem.getUsuario().getAvatar();
         }
 
         if (origem != null) {
@@ -69,6 +71,7 @@ public class MensagemResponse {
     public Long getUsuarioId() { return usuarioId; }
     public String getUsuarioNome() { return usuarioNome; }
     public String getUsuarioTipo() { return usuarioTipo; }
+    public String getUsuarioAvatar() { return usuarioAvatar; }
     public LocalDateTime getCriadoEm() { return criadoEm; }
     public Long getReplyToId() { return replyToId; }
     public String getReplyToNome() { return replyToNome; }

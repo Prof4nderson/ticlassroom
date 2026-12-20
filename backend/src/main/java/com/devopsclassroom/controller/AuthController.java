@@ -8,6 +8,8 @@ import com.devopsclassroom.dto.ForgotPasswordRequest;
 import com.devopsclassroom.dto.ResetPasswordRequest;
 import com.devopsclassroom.dto.UsuarioRequest;
 import com.devopsclassroom.dto.UsuarioResponse;
+import com.devopsclassroom.dto.PerfilRequest;
+import com.devopsclassroom.dto.PerfilResponse;
 import com.devopsclassroom.config.JwtConfig;
 import com.devopsclassroom.service.UsuarioService;
 import com.devopsclassroom.service.PasswordService;
@@ -62,6 +64,17 @@ public class AuthController {
     @GetMapping("/me")
     public ResponseEntity<UsuarioResponse> usuarioAtual(Authentication auth) {
         return ResponseEntity.ok(UsuarioResponse.fromEntity(usuarioAutenticado(auth)));
+    }
+
+    @GetMapping("/me/profile")
+    public ResponseEntity<PerfilResponse> perfilAtual(Authentication auth) {
+        return ResponseEntity.ok(PerfilResponse.fromEntity(usuarioAutenticado(auth)));
+    }
+
+    @PutMapping("/me/profile")
+    public ResponseEntity<PerfilResponse> atualizarPerfil(@RequestBody PerfilRequest request, Authentication auth) {
+        Usuario atual = usuarioAutenticado(auth);
+        return ResponseEntity.ok(usuarioService.atualizarPerfil(atual.getId(), request));
     }
 
     @PostMapping("/register")

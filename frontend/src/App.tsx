@@ -19,6 +19,7 @@ import MyFiles from './components/MyFiles';
 import LessonPlanner from './components/LessonPlanner';
 import MyTasks from './components/MyTasks';
 import NoticeBoard from './components/NoticeBoard';
+import MyProfile from './components/MyProfile';
 import {
   LayoutDashboard,
   Users,
@@ -48,9 +49,10 @@ import {
   BookMarked,
   CalendarDays,
   ListChecks,
+  UserRound,
 } from 'lucide-react';
 
-type Page = 'dashboard' | 'planner' | 'tarefas' | 'cursos' | 'alunos' | 'downloads' | 'myfiles' | 'artigos' | 'atividades' | 'grupos' | 'admin' | 'diario' | 'aula';
+type Page = 'dashboard' | 'planner' | 'tarefas' | 'cursos' | 'alunos' | 'downloads' | 'myfiles' | 'artigos' | 'atividades' | 'grupos' | 'admin' | 'diario' | 'profile' | 'aula';
 type DownloadItem = { id: string; titulo: string; descricao: string; tipo: string; tamanho: string; arquivo: string };
 type Trilha = { id: string; titulo: string; descricao: string; nivel: string; duracao: string; itens: string[] };
 type TrilhaPayload = Partial<Trilha> & { conteudoJson?: string | string[] | null };
@@ -300,6 +302,14 @@ const DashboardView: React.FC = () => {
               Meus arquivos
             </button>
 
+            <button
+              onClick={() => { setCurrentPage('profile'); setIsMobileMenuOpen(false); }}
+              className={`nav-item w-full ${currentPage === 'profile' ? 'nav-item-active' : ''}`}
+            >
+              <UserRound className="w-4 h-4" />
+              Meus Dados
+            </button>
+
             {(user.tipo === 'PROFESSOR' || user.tipo === 'ADMIN') && (
               <button
                 onClick={() => { setCurrentPage('alunos'); setIsMobileMenuOpen(false); }}
@@ -384,6 +394,7 @@ const DashboardView: React.FC = () => {
               {currentPage === 'alunos' && 'Alunos'}
               {currentPage === 'downloads' && 'Downloads'}
               {currentPage === 'myfiles' && 'Meus arquivos'}
+              {currentPage === 'profile' && 'Meus Dados'}
               {currentPage === 'artigos' && 'Artigos'}
               {currentPage === 'atividades' && 'Atividades'}
               {currentPage === 'grupos' && 'Atividades em grupo'}
@@ -413,6 +424,8 @@ const DashboardView: React.FC = () => {
           {currentPage === 'admin' && (user.tipo === 'PROFESSOR' || user.tipo === 'ADMIN') && <AdminPanel />}
 
           {currentPage === 'myfiles' && <MyFiles />}
+
+          {currentPage === 'profile' && <MyProfile />}
 
           {currentPage === 'diario' && (
             <Diario isProfessor={user.tipo === 'PROFESSOR' || user.tipo === 'ADMIN'} />

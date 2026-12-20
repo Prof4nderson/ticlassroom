@@ -8,6 +8,7 @@ interface AuthContextType {
   login: (loginInput: string, senha: string) => Promise<void>;
   logout: () => void;
   loading: boolean;
+  updateUser: (user: Usuario) => void;
 }
 
 // O frontend e a API compartilham o mesmo domínio em produção.
@@ -220,8 +221,13 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setToken(data.token);
   };
 
+  const updateUser = useCallback((userData: Usuario) => {
+    localStorage.setItem('user', JSON.stringify(userData));
+    setUser(userData);
+  }, []);
+
   return (
-    <AuthContext.Provider value={{ user, token, login, logout, loading }}>
+    <AuthContext.Provider value={{ user, token, login, logout, loading, updateUser }}>
       {children}
     </AuthContext.Provider>
   );

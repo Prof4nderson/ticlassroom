@@ -147,6 +147,25 @@ public class UsuarioService {
     }
 
     @Transactional
+    public PerfilResponse atualizarPerfil(Long id, PerfilRequest request) {
+        Usuario usuario = usuarioRepository.findById(id).orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
+        if (request.getNome() != null) usuario.setNome(request.getNome().trim());
+        if (request.getEmail() != null) usuario.setEmail(request.getEmail().trim());
+        if (request.getTelefone() != null) usuario.setTelefone(request.getTelefone().trim());
+        if (request.getAvatar() != null) usuario.setAvatar(request.getAvatar());
+        if (request.getBio() != null) usuario.setBio(request.getBio().trim());
+        if (request.getCpf() != null) usuario.setCpf(request.getCpf().trim());
+        if (request.getCep() != null) usuario.setCep(request.getCep().trim());
+        if (request.getLogradouro() != null) usuario.setLogradouro(request.getLogradouro().trim());
+        if (request.getNumero() != null) usuario.setNumero(request.getNumero().trim());
+        if (request.getComplemento() != null) usuario.setComplemento(request.getComplemento().trim());
+        if (request.getBairro() != null) usuario.setBairro(request.getBairro().trim());
+        if (request.getCidade() != null) usuario.setCidade(request.getCidade().trim());
+        if (request.getUf() != null) usuario.setUf(request.getUf().trim().toUpperCase());
+        return PerfilResponse.fromEntity(usuarioRepository.save(usuario));
+    }
+
+    @Transactional
     public UsuarioResponse atualizarUsuario(Long id, UsuarioRequest request) {
         Usuario usuario = usuarioRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));

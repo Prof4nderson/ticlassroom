@@ -8,6 +8,14 @@ export interface Usuario {
   instituicao: string;
   avatar: string;
   bio: string;
+  cpf?: string;
+  cep?: string;
+  logradouro?: string;
+  numero?: string;
+  complemento?: string;
+  bairro?: string;
+  cidade?: string;
+  uf?: string;
   criadoEm: string;
 }
 
@@ -94,6 +102,7 @@ export interface ChatMessage {
   usuarioNome: string;
   usuarioId: number;
   usuarioTipo: string;
+  usuarioAvatar?: string;
   criadoEm: string;
   replyToId?: number | null;
   replyToNome?: string | null;
