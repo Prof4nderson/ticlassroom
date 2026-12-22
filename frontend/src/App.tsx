@@ -55,6 +55,8 @@ import {
   ChevronRight,
   ArrowUpRight,
   Sparkles,
+  Activity as ActivityIcon,
+  Zap as ZapIcon,
 } from 'lucide-react';
 
 type Page = 'dashboard' | 'planner' | 'tarefas' | 'cursos' | 'alunos' | 'downloads' | 'myfiles' | 'artigos' | 'atividades' | 'grupos' | 'admin' | 'diario' | 'profile' | 'aula';
@@ -513,15 +515,22 @@ const DashboardView: React.FC = () => {
 
           {currentPage === 'dashboard' && (
             <div className="space-y-6">
-              <section className="dashboard-hero">
-                <div className="hero-copy">
-                  <span className="hero-eyebrow"><Sparkles className="h-3.5 w-3.5" /> SEU ESPAÇO DE APRENDIZADO</span>
-                  <h2>Olá, {user.nome?.split(' ')[0] || 'estudante'}<br /><span>vamos evoluir hoje?</span></h2>
-                  <p>Acompanhe suas aulas, trilhas e atividades em um só lugar.</p>
-                  <button className="btn-primary" onClick={() => setCurrentPage('planner')}><CalendarDays className="h-4 w-4" /> Ver agenda <ArrowUpRight className="h-4 w-4" /></button>
-                </div>
-                <div className="hero-orbit" aria-hidden="true"><div className="orbit-ring orbit-ring-one" /><div className="orbit-ring orbit-ring-two" /><Terminal className="hero-terminal" /></div>
-              </section>
+              <div className="dashboard-top-grid">
+                <section className="dashboard-hero">
+                  <div className="hero-copy">
+                    <span className="hero-eyebrow"><Sparkles className="h-3.5 w-3.5" /> SEU ESPAÇO DE APRENDIZADO</span>
+                    <h2>Olá, {user.nome?.split(' ')[0] || 'estudante'}<br /><span>vamos evoluir hoje?</span></h2>
+                    <p>Acompanhe suas aulas, trilhas e atividades em um só lugar.</p>
+                    <div className="hero-actions"><button className="btn-primary" onClick={() => setCurrentPage('planner')}><CalendarDays className="h-4 w-4" /> Ver agenda <ArrowUpRight className="h-4 w-4" /></button><button className="btn-secondary" onClick={() => setCurrentPage('cursos')}><BookOpen className="h-4 w-4" /> Ver cursos</button></div>
+                  </div>
+                  <img className="hero-book-image" src="/book-neon.png" alt="Livro neon aberto sobre uma plataforma luminosa" />
+                </section>
+                <section className="progress-card card">
+                  <div className="progress-heading"><span><ActivityIcon /></span><div><p>Seu Progresso</p><small>Visão atual</small></div></div>
+                  <div className="progress-body"><div className="progress-donut"><strong>{aulas.length}</strong><span>aulas<br />ativas</span></div><div className="progress-facts"><div><b>{cursos.length}</b><span>Cursos</span></div><div><b>{trilhas.length}</b><span>Trilhas</span></div><div><b>{atividades.length}</b><span>Atividades</span></div></div></div>
+                </section>
+              </div>
+              <section className="quick-actions-section"><div className="section-heading"><h2><ZapIcon /> Ações rápidas</h2></div><div className="quick-actions-grid"><button className="quick-action quick-action-cyan" onClick={() => setCurrentPage('planner')}><CalendarDays /><span><b>Ver agenda</b><small>Planejar aulas</small></span><ChevronRight /></button><button className="quick-action quick-action-violet" onClick={() => setCurrentPage('atividades')}><ListChecks /><span><b>Atividades</b><small>Acompanhar tarefas</small></span><ChevronRight /></button><button className="quick-action quick-action-pink" onClick={() => setCurrentPage('artigos')}><Newspaper /><span><b>Explorar blog</b><small>Conteúdos recentes</small></span><ChevronRight /></button><button className="quick-action quick-action-green" onClick={() => setCurrentPage('profile')}><Settings /><span><b>Meu perfil</b><small>Personalizar dados</small></span><ChevronRight /></button></div></section>
               <NoticeBoard isProfessor={user.tipo === 'PROFESSOR' || user.tipo === 'ADMIN'} />
 
               <section className="mb-8">
