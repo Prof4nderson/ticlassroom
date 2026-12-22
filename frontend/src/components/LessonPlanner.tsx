@@ -22,6 +22,7 @@ interface AulaAgenda {
   descricao: string | null;
   dataAula: string | null;
   duracao: string | null;
+  quantidadeTempos: number;
   status: 'AGENDADA' | 'EM_ANDAMENTO' | 'FINALIZADA' | 'CANCELADA';
   cursoId: number | null;
   turmaId: number | null;
@@ -46,6 +47,7 @@ const formVazio = {
   data: '',
   hora: '19:00',
   duracao: '2h00',
+  quantidadeTempos: 1,
   status: 'AGENDADA',
 };
 
@@ -141,6 +143,7 @@ const LessonPlanner: React.FC<Props> = ({ isProfessor, onAbrirAula }) => {
       data: data || format(hojeRio, 'yyyy-MM-dd'),
       hora: hora || '19:00',
       duracao: aula.duracao || '2h00',
+      quantidadeTempos: aula.quantidadeTempos || 1,
       status: aula.status,
     });
   };
@@ -160,6 +163,7 @@ const LessonPlanner: React.FC<Props> = ({ isProfessor, onAbrirAula }) => {
         turmaId: form.turmaId ? Number(form.turmaId) : null,
         dataAula: `${form.data}T${form.hora || '00:00'}:00`,
         duracao: form.duracao,
+        quantidadeTempos: Math.max(1, Number(form.quantidadeTempos) || 1),
         status: form.status,
       };
       if (form.id) await api.put(`/api/aulas/${form.id}`, payload);
@@ -389,6 +393,19 @@ const LessonPlanner: React.FC<Props> = ({ isProfessor, onAbrirAula }) => {
                   value={form.duracao}
                   onChange={(e) => setForm({ ...form, duracao: e.target.value })}
                 />
+              </div>
+              <div>
+                <label className="ux-label" htmlFor="aula-tempos">Quantidade de tempos</label>
+                <input
+                  id="aula-tempos"
+                  type="number"
+                  min="1"
+                  max="20"
+                  className="input-field w-full"
+                  value={form.quantidadeTempos}
+                  onChange={(e) => setForm({ ...form, quantidadeTempos: Math.max(1, Number(e.target.value) || 1) })}
+                />
+                <p className="text-[11px] txt-faint mt-1">Usado para calcular presenças e faltas.</p>
               </div>
               <div>
                 <label className="ux-label" htmlFor="aula-status">Situação</label>

@@ -26,9 +26,9 @@ public class RelatorioDiarioPdfService {
     private static final float ROW_HEIGHT = 19;
     private static final float TABLE_HEADER_HEIGHT = 25;
 
-    // Colunas fixas: Aluno, Pres., Faltas, Freq., Média e Situação.
+    // Colunas fixas: Aluno, presenças em tempos, faltas em tempos, frequência, média e situação.
     private static final float[] COL_WIDTHS = {190, 48, 52, 62, 58, 90};
-    private static final String[] COL_LABELS = {"Aluno", "Pres.", "Faltas", "Freq.", "Média", "Situação"};
+    private static final String[] COL_LABELS = {"Aluno", "Pres. tempos", "Faltas tempos", "Freq.", "Média", "Situação"};
 
     public byte[] gerar(Map<String, Object> diario) {
         try (PDDocument document = new PDDocument(); ByteArrayOutputStream output = new ByteArrayOutputStream()) {
@@ -43,6 +43,7 @@ public class RelatorioDiarioPdfService {
             pdf.y = texto(pdf.stream, "Curso: " + valor(turma.get("curso"), "—")
                     + "   Professor: " + valor(turma.get("professor"), "—"), MARGIN, pdf.y - 15, 9.5f, false, COR_TEXTO);
             pdf.y = texto(pdf.stream, "Aulas realizadas: " + valor(diario.get("totalAulasRealizadas"), "0"), MARGIN, pdf.y - 16, 9.5f, false, COR_TEXTO);
+            pdf.y = texto(pdf.stream, "Tempos realizados: " + valor(diario.get("totalTemposRealizados"), "0"), MARGIN, pdf.y - 15, 9.5f, false, COR_TEXTO);
             pdf.y = texto(pdf.stream, "Ciclo: " + valor(diario.get("cicloNome"), "Todos os ciclos"), MARGIN, pdf.y - 15, 9.5f, false, COR_TEXTO);
             pdf.y -= 18;
             pdf.y = texto(pdf.stream, "CONSOLIDADO DA TURMA", MARGIN, pdf.y, 11, true, COR_AZUL_ESCURO);

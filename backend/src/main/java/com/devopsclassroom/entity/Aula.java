@@ -42,6 +42,10 @@ public class Aula {
     @Column(length = 10)
     private String duracao; // e.g., "2h00"
 
+    /** Quantidade de tempos desse encontro para fins de frequência. */
+    @Column(name = "quantidade_tempos", nullable = false, columnDefinition = "integer default 1")
+    private Integer quantidadeTempos = 1;
+
     @Column(name = "status_aula")
     @Enumerated(EnumType.STRING)
     private StatusAula status;
@@ -93,6 +97,8 @@ public class Aula {
     public void setDataAula(LocalDateTime dataAula) { this.dataAula = dataAula; }
     public String getDuracao() { return duracao; }
     public void setDuracao(String duracao) { this.duracao = duracao; }
+    public Integer getQuantidadeTempos() { return quantidadeTempos == null || quantidadeTempos < 1 ? 1 : quantidadeTempos; }
+    public void setQuantidadeTempos(Integer quantidadeTempos) { this.quantidadeTempos = quantidadeTempos == null || quantidadeTempos < 1 ? 1 : quantidadeTempos; }
     public StatusAula getStatus() { return status; }
     public void setStatus(StatusAula status) { this.status = status; }
     public LocalDateTime getIniciadaEm() { return iniciadaEm; }

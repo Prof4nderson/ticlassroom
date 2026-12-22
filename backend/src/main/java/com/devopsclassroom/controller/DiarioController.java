@@ -126,6 +126,7 @@ public class DiarioController {
         m.put("descricao", a.getDescricao());
         m.put("dataAula", a.getDataAula() != null ? a.getDataAula().toString() : null);
         m.put("duracao", a.getDuracao());
+        m.put("quantidadeTempos", a.getQuantidadeTempos());
         m.put("status", a.getStatus() != null ? a.getStatus().name() : null);
         m.put("iniciadaEm", a.getIniciadaEm() != null ? a.getIniciadaEm().toString() : null);
         m.put("finalizadaEm", a.getFinalizadaEm() != null ? a.getFinalizadaEm().toString() : null);
@@ -271,6 +272,9 @@ public class DiarioController {
         }
 
         int totalAulasRealizadas = (int) aulasTurma.stream().filter(a -> a.getStatus() == StatusAula.FINALIZADA || a.getStatus() == StatusAula.EM_ANDAMENTO).count();
+        int totalTemposRealizados = aulasTurma.stream()
+                .filter(a -> a.getStatus() == StatusAula.FINALIZADA || a.getStatus() == StatusAula.EM_ANDAMENTO)
+                .mapToInt(Aula::getQuantidadeTempos).sum();
         List<Map<String, Object>> entregasPorTrabalho = new ArrayList<>();
         Map<Long, Map<Long, Map<String, Object>>> entregaAlunoTrabalho = new HashMap<>();
         int entregasRecebidas = 0;
@@ -304,7 +308,7 @@ public class DiarioController {
             for (Aula aula : aulasTurma) {
                 if (aula.getStatus() != StatusAula.FINALIZADA && aula.getStatus() != StatusAula.EM_ANDAMENTO) continue;
                 String status = chamada.getOrDefault(aula.getId(), Map.of()).get(aluno.getId());
-                if (status == null || "AUSENTE".equals(status)) faltas++; else presentes++;
+                if (status == null || "AUSENTE".equals(status)) faltas += aula.getQuantidadeTempos(); else presentes += aula.getQuantidadeTempos();
             }
             List<Avaliacao> doAluno = notas.stream().filter(n -> n.getAluno() != null && Objects.equals(n.getAluno().getId(), aluno.getId())).toList();
             long entregues = trabalhosCiclo.stream().filter(t -> entregaAlunoTrabalho.getOrDefault(aluno.getId(), Map.of()).containsKey(t.getId())).count();
@@ -314,7 +318,9 @@ public class DiarioController {
             linha.put("email", aluno.getEmail());
             linha.put("presencas", presentes);
             linha.put("faltas", faltas);
-            linha.put("frequencia", totalAulasRealizadas == 0 ? 0 : Math.round((presentes * 1000.0) / totalAulasRealizadas) / 10.0);
+            linha.put("frequencia", totalTemposRealizados == 0 ? 0 : Math.round((presentes * 1000.0) / totalTemposRealizados) / 10.0);
+            linha.put("presencasTempos", presentes);
+            linha.put("faltasTempos", faltas);
             linha.put("totalAvaliacoes", doAluno.size());
             linha.put("media", media(doAluno));
             linha.put("trabalhosEntregues", entregues);
@@ -343,6 +349,7 @@ public class DiarioController {
         out.put("trabalhos", entregasPorTrabalho);
         out.put("resumo", resumo);
         out.put("totalAulasRealizadas", totalAulasRealizadas);
+        out.put("totalTemposRealizados", totalTemposRealizados);
         out.put("mediaTurma", resumo.isEmpty() ? 0 : Math.round(resumo.stream().mapToDouble(r -> ((Number) r.get("media")).doubleValue()).average().orElse(0) * 100) / 100.0);
         out.put("frequenciaMediaTurma", resumo.isEmpty() ? 0 : Math.round(resumo.stream().mapToDouble(r -> ((Number) r.get("frequencia")).doubleValue()).average().orElse(0) * 10) / 10.0);
         out.put("entregasRecebidas", entregasRecebidas);
@@ -557,17 +564,21 @@ public class DiarioController {
                 registro.put("aulaId", aula.getId());
                 registro.put("titulo", aula.getTitulo());
                 registro.put("dataAula", aula.getDataAula() != null ? aula.getDataAula().toString() : null);
+                registro.put("quantidadeTempos", aula.getQuantidadeTempos());
                 registro.put("status", status);
                 return registro;
             }).toList();
 
             Map<String, Object> item = new LinkedHashMap<>();
             item.put("turma", mapTurma(m.getTurma()));
+            int totalTempos = aulasTurma.stream().mapToInt(Aula::getQuantidadeTempos).sum();
+            int presencasTempos = registrosAluno.stream().filter(p -> p.getStatus() != StatusPresenca.AUSENTE)
+                    .mapToInt(p -> p.getAula() == null ? 0 : p.getAula().getQuantidadeTempos()).sum();
             item.put("aulasRealizadas", aulasTurma.size());
-            item.put("presencas", presentes.size());
-            item.put("faltas", aulasTurma.size() - presentes.size());
-            item.put("frequencia", aulasTurma.isEmpty() ? 0
-                    : Math.round((presentes.size() * 1000.0) / aulasTurma.size()) / 10.0);
+            item.put("temposRealizados", totalTempos);
+            item.put("presencas", presencasTempos);
+            item.put("faltas", Math.max(0, totalTempos - presencasTempos));
+            item.put("frequencia", totalTempos == 0 ? 0 : Math.round((presencasTempos * 1000.0) / totalTempos) / 10.0);
             item.put("avaliacoes", notas.stream().map(this::mapAvaliacao).toList());
             item.put("frequencias", frequencias);
             item.put("media", media(notas));
@@ -620,8 +631,10 @@ public class DiarioController {
         List<Long> ids = aulasCiclo.stream().map(Aula::getId).toList();
         List<Presenca> presentes = ids.isEmpty() ? List.of() : presencas.findByAulaIdIn(ids).stream()
                 .filter(p -> p.getUsuario() != null && Objects.equals(p.getUsuario().getId(), aluno.getId())).toList();
-        long presencasAluno = presentes.stream().filter(p -> p.getStatus() != StatusPresenca.AUSENTE).count();
-        long faltas = Math.max(0, aulasCiclo.size() - presencasAluno);
+        int totalTempos = aulasCiclo.stream().mapToInt(Aula::getQuantidadeTempos).sum();
+        long presencasAluno = presentes.stream().filter(p -> p.getStatus() != StatusPresenca.AUSENTE)
+                .mapToInt(p -> p.getAula() == null ? 0 : p.getAula().getQuantidadeTempos()).sum();
+        long faltas = Math.max(0, totalTempos - presencasAluno);
         List<Map<String, Object>> trabalhosMap = trabalhosCiclo.stream().map(trabalho -> {
             Map<String, Object> item = new LinkedHashMap<>();
             item.put("id", trabalho.getId()); item.put("titulo", trabalho.getTitulo()); item.put("pontuacaoMaxima", trabalho.getPontuacaoMaxima());
@@ -634,8 +647,8 @@ public class DiarioController {
         }).toList();
         Map<String, Object> item = new LinkedHashMap<>();
         item.put("id", cicloId); item.put("nome", nome); item.put("fechado", ciclo != null && ciclo.isFechado());
-        item.put("aulasRealizadas", aulasCiclo.size()); item.put("presencas", presencasAluno); item.put("faltas", faltas);
-        item.put("frequencia", aulasCiclo.isEmpty() ? 0 : Math.round((presencasAluno * 1000.0) / aulasCiclo.size()) / 10.0);
+        item.put("aulasRealizadas", aulasCiclo.size()); item.put("temposRealizados", totalTempos); item.put("presencas", presencasAluno); item.put("faltas", faltas);
+        item.put("frequencia", totalTempos == 0 ? 0 : Math.round((presencasAluno * 1000.0) / totalTempos) / 10.0);
         item.put("avaliacoes", notasCiclo.stream().map(this::mapAvaliacao).toList()); item.put("media", media(notasCiclo));
         item.put("trabalhos", trabalhosMap); return item;
     }

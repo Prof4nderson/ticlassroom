@@ -14,6 +14,8 @@ public class AulaRequest {
     private String descricao;
     private String dataAula; // ISO format
     private String duracao;
+    @Min(value = 1, message = "A quantidade de tempos deve ser maior que zero")
+    private Integer quantidadeTempos;
     private String status;
 
     public Long getCursoId() { return cursoId; }
@@ -28,6 +30,8 @@ public class AulaRequest {
     public void setDataAula(String dataAula) { this.dataAula = dataAula; }
     public String getDuracao() { return duracao; }
     public void setDuracao(String duracao) { this.duracao = duracao; }
+    public Integer getQuantidadeTempos() { return quantidadeTempos; }
+    public void setQuantidadeTempos(Integer quantidadeTempos) { this.quantidadeTempos = quantidadeTempos; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
 }

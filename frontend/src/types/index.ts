@@ -44,6 +44,7 @@ export interface Aula {
   descricao: string;
   dataAula: string;
   duracao: string;
+  quantidadeTempos?: number;
   status: 'AGENDADA' | 'EM_ANDAMENTO' | 'FINALIZADA' | 'CANCELADA';
   criadoEm: string;
 }

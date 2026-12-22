@@ -51,6 +51,7 @@ public class AulaService {
             aula.setDataAula(LocalDateTime.parse(data.length() == 16 ? data + ":00" : data));
         }
         aula.setDuracao(request.getDuracao());
+        aula.setQuantidadeTempos(request.getQuantidadeTempos());
         if (aula.getTurma() != null && aula.getDataAula() != null) {
             aula.setCiclo(cicloService.cicloAbertoNaData(aula.getTurma().getId(), aula.getDataAula().toLocalDate()));
         }
@@ -148,6 +149,7 @@ public class AulaService {
         LocalDateTime data = parseData(request.getDataAula());
         if (data != null) aula.setDataAula(data);
         if (request.getDuracao() != null) aula.setDuracao(request.getDuracao());
+        if (request.getQuantidadeTempos() != null) aula.setQuantidadeTempos(request.getQuantidadeTempos());
         if (aula.getTurma() != null && aula.getDataAula() != null && aula.getCiclo() == null) {
             aula.setCiclo(cicloService.cicloAbertoNaData(aula.getTurma().getId(), aula.getDataAula().toLocalDate()));
         }
@@ -189,6 +191,7 @@ public class AulaService {
                     copia.setTitulo(aula.getTitulo());
                     copia.setDescricao(aula.getDescricao());
                     copia.setDuracao(aula.getDuracao());
+                    copia.setQuantidadeTempos(aula.getQuantidadeTempos());
                     copia.setStatus(StatusAula.AGENDADA);
                     copia.setDataAula(aula.getDataAula() == null ? null : aula.getDataAula().plusDays(deslocamento));
                     return aulaRepository.save(copia);
