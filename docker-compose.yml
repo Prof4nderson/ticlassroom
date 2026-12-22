@@ -29,6 +29,12 @@ services:
       - "127.0.0.1:11436:11434"
     volumes:
       - ollama_data:/root/.ollama
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1:11434/api/tags >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
     networks:
       - app-net
 
@@ -56,9 +62,11 @@ services:
       GROQ_BASE_URL: ${GROQ_BASE_URL:-https://api.groq.com/openai/v1/chat/completions}
       GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-120b}
       GROQ_MAX_COMPLETION_TOKENS: ${GROQ_MAX_COMPLETION_TOKENS:-1024}
-      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
+      # Entre containers, usar a porta interna 11434. A porta 11436 acima
+      # existe somente para acesso ao Ollama a partir do host.
+      OLLAMA_BASE_URL: http://ollama:11434
       OLLAMA_MODEL: ${OLLAMA_MODEL:-phi3:latest}
-      LANGCHAIN4J_OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
+      LANGCHAIN4J_OLLAMA_BASE_URL: http://ollama:11434
       PGVECTOR_HOST: postgres
       PGVECTOR_PORT: "5432"
       SMTP_HOST: ${SMTP_HOST:-mail.professor-anderson.com}
@@ -78,7 +86,7 @@ services:
       postgres:
         condition: service_healthy
       ollama:
-        condition: service_started
+        condition: service_healthy
     networks:
       - app-net
     volumes:
