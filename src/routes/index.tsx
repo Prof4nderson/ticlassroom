@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   Award,
   BarChart3,
@@ -9,6 +9,7 @@ import {
   ChevronRight,
   CircleHelp,
   Code2,
+  Filter,
   Flame,
   GitBranch,
   GraduationCap,
@@ -17,6 +18,7 @@ import {
   Menu,
   Play,
   Rocket,
+  Share2,
   Send,
   ShieldCheck,
   Sparkles,
@@ -97,20 +99,47 @@ public class TaskController {
 
 function Index() {
   const [theme, setTheme] = useState<Theme>(
-    () => (localStorage.getItem("ti-theme") as Theme) || "cyber",
+    () => (typeof window !== "undefined" && (localStorage.getItem("ti-theme") as Theme)) || "cyber",
   );
   const [workspace, setWorkspace] = useState<Workspace>("arena");
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [code, setCode] = useState(starterCode);
+  const [code, setCode] = useState(() =>
+    typeof window !== "undefined" ? localStorage.getItem("ti-code") || starterCode : starterCode,
+  );
   const [analysis, setAnalysis] = useState<string | null>(null);
   const [mentorQuestion, setMentorQuestion] = useState("");
   const [mentorSent, setMentorSent] = useState(false);
-  const [completed, setCompleted] = useState<string[]>(["Streams: filtrando pedidos"]);
+  const [completed, setCompleted] = useState<string[]>(() => {
+    if (typeof window === "undefined") return ["Streams: filtrando pedidos"];
+    try {
+      const saved = JSON.parse(localStorage.getItem("ti-completed") || "null");
+      return Array.isArray(saved)
+        ? saved.filter((item): item is string => typeof item === "string")
+        : ["Streams: filtrando pedidos"];
+    } catch {
+      return ["Streams: filtrando pedidos"];
+    }
+  });
+  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     localStorage.setItem("ti-theme", theme);
   }, [theme]);
+
+  useEffect(() => {
+    localStorage.setItem("ti-code", code);
+  }, [code]);
+
+  useEffect(() => {
+    localStorage.setItem("ti-completed", JSON.stringify(completed));
+  }, [completed]);
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(null), 3400);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
 
   const progress = useMemo(
     () => Math.round((completed.length / challenges.length) * 100),
@@ -129,6 +158,26 @@ function Index() {
     setCompleted((current) =>
       current.includes(title) ? current.filter((item) => item !== title) : [...current, title],
     );
+    setNotice(
+      completed.includes(title)
+        ? "Desafio reaberto para você praticar novamente."
+        : "Desafio concluído. Seu progresso foi salvo neste dispositivo.",
+    );
+  };
+
+  const shareProgress = async () => {
+    const shareText = `Estou evoluindo em Java e Spring Boot no TI Classroom: ${progress}% da minha trilha concluída.`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "Minha evolução no TI Classroom", text: shareText });
+        setNotice("Cartão de evolução compartilhado.");
+      } else {
+        await navigator.clipboard.writeText(shareText);
+        setNotice("Mensagem de evolução copiada para compartilhar onde quiser.");
+      }
+    } catch {
+      setNotice("Compartilhamento cancelado.");
+    }
   };
 
   const analyzeLocally = () => {
@@ -252,6 +301,7 @@ function Index() {
               completed={completed}
               toggleChallenge={toggleChallenge}
               setWorkspace={setWorkspace}
+              shareProgress={shareProgress}
             />
           )}
           {workspace === "playground" && (
@@ -273,8 +323,15 @@ function Index() {
           )}
           {workspace === "roadmap" && <Roadmap progress={progress} />}
           {workspace === "analytics" && <Analytics progress={progress} />}
-          {workspace === "portfolio" && <Portfolio progress={progress} />}
+          {workspace === "portfolio" && (
+            <Portfolio progress={progress} shareProgress={shareProgress} />
+          )}
         </div>
+        {notice && (
+          <div className="toast-notice" role="status">
+            <Check size={15} /> {notice}
+          </div>
+        )}
       </main>
     </div>
   );
@@ -287,7 +344,7 @@ function PageIntro({
 }: {
   eyebrow: string;
   title: string;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   return (
     <div className="page-intro">
@@ -298,9 +355,9 @@ function PageIntro({
         <h1>{title}</h1>
         <p>{children}</p>
       </div>
-      <button className="icon-button" aria-label="Ajuda">
+      <span className="icon-button" aria-label="Informação da seção" role="img">
         <CircleHelp size={19} />
-      </button>
+      </span>
     </div>
   );
 }
@@ -310,12 +367,19 @@ function Arena({
   completed,
   toggleChallenge,
   setWorkspace,
+  shareProgress,
 }: {
   progress: number;
   completed: string[];
   toggleChallenge: (title: string) => void;
   setWorkspace: (workspace: Workspace) => void;
+  shareProgress: () => void;
 }) {
+  const [trackFilter, setTrackFilter] = useState("Todos");
+  const filteredChallenges = challenges.filter(
+    (challenge) => trackFilter === "Todos" || challenge.track === trackFilter,
+  );
+
   return (
     <>
       <PageIntro eyebrow="SPRING BOOT CHALLENGE ARENA" title="Evolua criando software real.">
@@ -343,13 +407,16 @@ function Arena({
           <button className="primary-button" onClick={() => setWorkspace("roadmap")}>
             Ver roadmap <ChevronRight size={16} />
           </button>
+          <button className="share-progress-button" onClick={shareProgress}>
+            <Share2 size={14} /> Compartilhar evolução
+          </button>
         </section>
         <section className="rank-card">
           <div className="card-heading">
             <span>
               <Trophy size={17} /> RANKING SEMANAL
             </span>
-            <span className="live-dot">AO VIVO</span>
+            <span className="live-dot">VISUAL DEMO</span>
           </div>
           <div className="rank-number">
             #08 <small>de 124 devs</small>
@@ -377,12 +444,21 @@ function Arena({
             <span className="card-kicker">APRENDIZADO PRÁTICO</span>
             <h2>Desafios em destaque</h2>
           </div>
-          <button className="text-button">
-            Ver todos <ChevronRight size={15} />
-          </button>
+          <div className="challenge-filters">
+            <Filter size={14} />
+            {["Todos", "Java", "Spring Boot"].map((filter) => (
+              <button
+                key={filter}
+                className={trackFilter === filter ? "selected" : ""}
+                onClick={() => setTrackFilter(filter)}
+              >
+                {filter}
+              </button>
+            ))}
+          </div>
         </div>
         <div className="challenge-grid">
-          {challenges.map((challenge) => (
+          {filteredChallenges.map((challenge) => (
             <article
               className={`challenge-card ${challenge.done ? "is-done" : ""}`}
               key={challenge.title}
@@ -426,6 +502,19 @@ function Arena({
             </article>
           ))}
         </div>
+      </section>
+      <section className="daily-challenge-banner">
+        <div className="daily-icon">
+          <Zap size={18} />
+        </div>
+        <div>
+          <span className="card-kicker">DESAFIO DO DIA · 240 XP</span>
+          <h2>Crie um endpoint idempotente</h2>
+          <p>Pratique PUT, validação e respostas HTTP previsíveis em uma API de tarefas.</p>
+        </div>
+        <button className="outline-button" onClick={() => setWorkspace("playground")}>
+          Abrir laboratório <ChevronRight size={15} />
+        </button>
       </section>
       <section className="lower-grid">
         <div className="panel mission-panel">
@@ -474,7 +563,7 @@ function Arena({
           <p>Uma sala rápida, critérios objetivos e resultado em tempo real.</p>
           <div className="battle-footer">
             <span>
-              <span className="online-dot" /> 18 salas abertas
+              <span className="online-dot" /> salas disponíveis após conexão
             </span>
             <button className="primary-button" onClick={() => setWorkspace("playground")}>
               Entrar na arena <ChevronRight size={15} />
@@ -600,6 +689,13 @@ function Mentor({
   sent: boolean;
   setSent: (value: boolean) => void;
 }) {
+  const [mode, setMode] = useState<"professor" | "mentor" | "review">("professor");
+  const modeCopy = {
+    professor: "Explicação detalhada, contexto e exemplos antes da prática.",
+    mentor: "Pistas progressivas para você raciocinar sem receber a solução de primeira.",
+    review: "Estrutura de revisão para problemas, riscos e melhorias no seu código.",
+  }[mode];
+
   return (
     <>
       <PageIntro eyebrow="AI CODING MENTOR" title="Aprenda com perguntas melhores.">
@@ -611,15 +707,27 @@ function Mentor({
       <div className="mentor-grid">
         <section className="mentor-main">
           <div className="mode-tabs">
-            <button className="selected">
+            <button
+              className={mode === "professor" ? "selected" : ""}
+              onClick={() => setMode("professor")}
+            >
               <GraduationCap size={16} /> Professor
             </button>
-            <button>
+            <button
+              className={mode === "mentor" ? "selected" : ""}
+              onClick={() => setMode("mentor")}
+            >
               <Target size={16} /> Mentor
             </button>
-            <button>
+            <button
+              className={mode === "review" ? "selected" : ""}
+              onClick={() => setMode("review")}
+            >
               <ShieldCheck size={16} /> Code Review
             </button>
+          </div>
+          <div className="mode-description">
+            <Sparkles size={14} /> {modeCopy}
           </div>
           <div className="chat-space">
             {sent ? (
@@ -782,8 +890,8 @@ function Analytics({ progress }: { progress: number }) {
     <>
       <PageIntro eyebrow="AI PERFORMANCE ANALYTICS" title="Dados para estudar melhor.">
         <>
-          Indicadores baseados nas atividades registradas nesta sessão. Nada aqui representa um
-          resultado de backend ainda não conectado.
+          Indicadores baseados nas atividades registradas nesta sessão.
+          <span className="demo-badge">MODO DEMO · SEM BACKEND CONECTADO</span>
         </>
       </PageIntro>
       <div className="metric-grid">
@@ -881,7 +989,7 @@ function Analytics({ progress }: { progress: number }) {
 function ClockIcon() {
   return <span className="clock-icon">◷</span>;
 }
-function Portfolio({ progress }: { progress: number }) {
+function Portfolio({ progress, shareProgress }: { progress: number; shareProgress: () => void }) {
   return (
     <>
       <PageIntro eyebrow="DEVELOPER PORTFOLIO" title="Mostre sua evolução, não só o resultado.">
@@ -903,7 +1011,7 @@ function Portfolio({ progress }: { progress: number }) {
             <span>Docker</span>
           </div>
         </div>
-        <button className="outline-button">
+        <button className="outline-button" onClick={shareProgress}>
           Compartilhar perfil <Send size={14} />
         </button>
       </div>

@@ -1710,3 +1710,180 @@ button {
     padding: 16px;
   }
 }
+
+/* Retention, shareability and accessibility enhancements */
+.share-progress-button {
+  position: absolute;
+  left: 25px;
+  bottom: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--ui-muted);
+  font-size: 10px;
+  padding: 4px 0;
+  z-index: 1;
+}
+.share-progress-button:hover {
+  color: var(--ui-cyan);
+}
+.hero-card {
+  padding-bottom: 54px;
+}
+.challenge-filters {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.challenge-filters > svg {
+  color: var(--ui-muted);
+  margin-right: 3px;
+}
+.challenge-filters button {
+  border: 1px solid transparent;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--ui-muted);
+  font-size: 10px;
+  padding: 6px 9px;
+}
+.challenge-filters button:hover,
+.challenge-filters button.selected {
+  border-color: rgba(92, 229, 255, 0.22);
+  background: rgba(92, 229, 255, 0.08);
+  color: var(--ui-cyan);
+}
+.daily-challenge-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 17px;
+  padding: 17px 20px;
+  border: 1px solid rgba(245, 139, 195, 0.22);
+  background: linear-gradient(100deg, rgba(245, 139, 195, 0.08), rgba(169, 140, 255, 0.05));
+  box-shadow: var(--ui-shadow);
+}
+.daily-icon {
+  width: 35px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--ui-pink);
+  border: 1px solid rgba(245, 139, 195, 0.3);
+  border-radius: 10px;
+  background: rgba(245, 139, 195, 0.1);
+}
+.daily-challenge-banner h2 {
+  margin: 4px 0 3px;
+  font-size: 15px;
+}
+.daily-challenge-banner p {
+  margin: 0;
+  color: var(--ui-muted);
+  font-size: 11px;
+}
+.daily-challenge-banner .outline-button {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.toast-notice {
+  position: fixed;
+  right: 28px;
+  bottom: 25px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 14px;
+  border: 1px solid rgba(129, 230, 178, 0.35);
+  border-radius: 9px;
+  background: rgba(9, 25, 37, 0.94);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  color: var(--ui-green);
+  font-size: 11px;
+  animation: toast-in 0.22s ease-out;
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+button:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--ui-cyan);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+@media (max-width: 760px) {
+  .hero-card {
+    padding-bottom: 58px;
+  }
+  .share-progress-button {
+    left: 19px;
+  }
+  .daily-challenge-banner {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .daily-challenge-banner .outline-button {
+    margin-left: 49px;
+  }
+  .challenge-filters {
+    max-width: 100%;
+    overflow: auto;
+  }
+  .challenge-filters button {
+    white-space: nowrap;
+  }
+  .toast-notice {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+.mode-description {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--ui-border);
+  color: var(--ui-muted);
+  font-size: 10px;
+}
+.mode-description svg {
+  color: var(--ui-violet);
+  flex: none;
+}
+.demo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 8px;
+  padding: 4px 7px;
+  border: 1px solid rgba(169, 140, 255, 0.25);
+  border-radius: 5px;
+  color: var(--ui-violet);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  vertical-align: middle;
+}
