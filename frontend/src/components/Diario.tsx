@@ -410,6 +410,19 @@ const Diario: React.FC<DiarioProps> = ({ isProfessor }) => {
     }
   };
 
+  const toastsRecentes = useMemo(() => {
+    const termo = buscaToasts.trim().toLocaleLowerCase("pt-BR");
+    return toastsProfessor
+      .filter(
+        (item) =>
+          !termo ||
+          `${item.titulo || ""} ${item.mensagem || ""} ${item.destinatarioNome || ""} ${item.tipo || ""}`
+            .toLocaleLowerCase("pt-BR")
+            .includes(termo),
+      )
+      .slice(0, 10);
+  }, [buscaToasts, toastsProfessor]);
+
   if (loading)
     return (
       <div
@@ -598,18 +611,6 @@ const Diario: React.FC<DiarioProps> = ({ isProfessor }) => {
     (resumo.length ? resumo.reduce((s, r) => s + Number(r.frequencia || 0), 0) / resumo.length : 0);
   const entregue = Number(diario?.entregasRecebidas ?? 0);
   const esperado = Number(diario?.entregasEsperadas ?? 0);
-  const toastsRecentes = useMemo(() => {
-    const termo = buscaToasts.trim().toLocaleLowerCase("pt-BR");
-    return toastsProfessor
-      .filter(
-        (item) =>
-          !termo ||
-          `${item.titulo || ""} ${item.mensagem || ""} ${item.destinatarioNome || ""} ${item.tipo || ""}`
-            .toLocaleLowerCase("pt-BR")
-            .includes(termo),
-      )
-      .slice(0, 10);
-  }, [buscaToasts, toastsProfessor]);
   const selecionarOrdenacao = (campo: string) => {
     if (ordenar === campo) setDirecao(direcao === "asc" ? "desc" : "asc");
     else {
