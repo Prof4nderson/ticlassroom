@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="cyberpunk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LABS. // Lógica Estruturada Módulo I - 20 Desafios de Programação</title>
+  <style>
+    :root {
+      --bg-base: #070709;
+      --card-bg: rgba(18, 18, 24, 0.75);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --neon-purple: #a855f7;
+      --neon-cyan: #38bdf8;
+      --neon-pink: #ec4899;
+      --text-main: #f8fafc;
+      --text-muted: #a1a1aa;
+      --glow-effect: 0 0 25px rgba(168, 85, 247, 0.2);
+    }
+
+    [data-theme="holografico"] {
+      --bg-base: #f0f4f8;
+      --card-bg: rgba(255, 255, 255, 0.85);
+      --card-border: rgba(14, 165, 233, 0.25);
+      --neon-purple: #7c3aed;
+      --neon-cyan: #0284c7;
+      --neon-pink: #db2777;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --glow-effect: 0 0 25px rgba(2, 132, 199, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, sans-serif;
+      transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg-base);
+      background-image: 
+        radial-gradient(circle at 10% 10%, rgba(168, 85, 247, 0.1) 0%, transparent 45%),
+        radial-gradient(circle at 90% 90%, rgba(56, 189, 248, 0.1) 0%, transparent 45%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      padding: 40px 20px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1100px;
+      background: var(--card-bg);
+      backdrop-filter: blur(25px);
+      -webkit-backdrop-filter: blur(25px);
+      border: 1px solid var(--card-border);
+      border-radius: 28px;
+      padding: 45px;
+      box-shadow: 0 35px 70px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--neon-purple), var(--neon-cyan), transparent);
+    }
+
+    header {
+      text-align: left;
+      margin-bottom: 35px;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .brand-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      margin-bottom: 12px;
+    }
+
+    .brand-badge-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.9rem;
+      color: #fff;
+      box-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
+    }
+
+    .brand-tag {
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 2.5px;
+      color: var(--neon-purple);
+      text-transform: uppercase;
+    }
+
+    .theme-toggle-btn {
+      background: rgba(168, 85, 247, 0.15);
+      border: 1px solid var(--neon-purple);
+      color: var(--neon-purple);
+      padding: 8px 16px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(168, 85, 247, 0.15);
+    }
+
+    .theme-toggle-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(168, 85, 247, 0.35);
+      background: var(--neon-purple);
+      color: #fff;
+    }
+
+    header h1 {
+      font-size: 2.4rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--text-main) 0%, var(--neon-cyan) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      letter-spacing: 0.5px;
+    }
+
+    .glass-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(15px);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 26px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .glass-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--neon-purple);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25), var(--glow-effect);
+    }
+
+    .label-title {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--neon-cyan);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    select, input[type="text"], textarea {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      color: var(--text-main);
+      font-size: 1.02rem;
+      outline: none;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    [data-theme="holografico"] select, 
+    [data-theme="holografico"] input[type="text"], 
+    [data-theme="holografico"] textarea {
+      background: rgba(255, 255, 255, 0.6);
+    }
+
+    select:focus, input[type="text"]:focus, textarea:focus {
+      border-color: var(--neon-purple);
+      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.25), inset 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    select option {
+      background: var(--bg-base);
+      color: var(--text-main);
+      padding: 14px;
+    }
+
+    .concept-explanation {
+      color: var(--text-muted);
+      font-size: 1.02rem;
+      line-height: 1.7;
+    }
+
+    .concept-explanation b {
+      color: var(--neon-cyan);
+    }
+
+    .concept-explanation code {
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--neon-cyan);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.9rem;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    textarea.code-editor {
+      font-family: 'Fira Code', 'Courier New', monospace;
+      font-weight: 500;
+      color: var(--neon-cyan);
+      height: 250px;
+      resize: vertical;
+      line-height: 1.6;
+      tab-size: 4;
+    }
+
+    .submit-btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--neon-purple) 0%, var(--neon-cyan) 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 16px;
+      padding: 18px 28px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(168, 85, 247, 0.35);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 25px;
+      text-transform: uppercase;
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-3px) scale(1.01);
+      box-shadow: 0 18px 35px rgba(168, 85, 247, 0.55), 0 0 25px var(--neon-cyan);
+      filter: brightness(1.1);
+    }
+
+    .submit-btn:active {
+      transform: translateY(1px);
+    }
+
+    .match-status-banner {
+      padding: 16px 20px;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+
+    .banner-success {
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #16a34a;
+    }
+    [data-theme="cyberpunk"] .banner-success { color: #4ade80; }
+
+    .banner-error {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #dc2626;
+    }
+    [data-theme="cyberpunk"] .banner-error { color: #f87171; }
+
+    .banner-empty {
+      background: rgba(161, 161, 170, 0.1);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+    }
+
+    .output-box {
+      background: rgba(5, 5, 8, 0.85);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 20px;
+      min-height: 120px;
+      max-height: 300px;
+      overflow-y: auto;
+      font-family: 'Fira Code', 'Courier New', monospace;
+      font-size: 0.98rem;
+      color: #4ade80;
+      line-height: 1.7;
+      word-break: break-word;
+      white-space: pre-wrap;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.5);
+    }
+
+    [data-theme="holografico"] .output-box {
+      background: rgba(15, 23, 42, 0.92);
+      color: #38bdf8;
+    }
+
+    .status-badge {
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .status-ready {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--neon-cyan);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    @media (max-width: 768px) {
+      .container { padding: 20px; }
+      header h1 { font-size: 1.8rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand-top-row">
+        <div class="brand-badge-container">
+          <div class="logo-icon">>_</div>
+          <span class="brand-tag">LABS. // Aprendizado em Órbita</span>
+        </div>
+        <button class="theme-toggle-btn" id="themeToggleBtn">
+          <span>⚡ Alternar Modo</span>
+        </button>
+      </div>
+      <div>
+        <h1>Laboratório de Lógica Básica - Fundamentos de Programação</h1>
+        <p>20 Desafios Práticos com comandos básicos</p>
+      </div>
+    </header>
+    
+    <div class="glass-card">
+      <div class="label-title">1. Selecionar Missão / Nível</div>
+      <select id="lessonSelect">
+        <!-- Nível 1: Fundamentos -->
+        <option value="ex1">Exercício 1 (Fundamentos): O Alto-falante Digital (print)</option>
+        <option value="ex2">Exercício 2 (Fundamentos): O Baú de Tipos (int, float, str)</option>
+        <option value="ex3">Exercício 3 (Fundamentos): A Recepção do Portal (input)</option>
+        <option value="ex4">Exercício 4 (Fundamentos): Conversão Segura de Tipos (casting)</option>
+        <option value="ex5">Exercício 5 (Fundamentos): A Calculadora de Cristais (operadores numéricos)</option>
+        
+        <!-- Nível 2: Intermediário -->
+        <option value="ex6">Exercício 6 (Intermediário): O Guardião da Ponte (if / else booleano)</option>
+        <option value="ex7">Exercício 7 (Intermediário): Classificador de Ameaças (if / elif / else)</option>
+        <option value="ex8">Exercício 8 (Intermediário): Validador de Senha de Acesso (operadores lógicos)</option>
+        <option value="ex9">Exercício 9 (Intermediário): O Contador de Treinamento (for / range tipado)</option>
+        <option value="ex10">Exercício 10 (Intermediário): Monitor de Bateria Quântica (while loop numérico)</option>
+        
+        <!-- Nível 3: Avançado -->
+        <option value="ex11">Exercício 11 (Avançado): Inventário Dinâmico da Nave (listas e índices)</option>
+        <option value="ex12">Exercício 12 (Avançado): Filtro de Missões Concluídas (método de listas)</option>
+        <option value="ex13">Exercício 13 (Avançado): Banco de Dados Estelar de Frotas (dicionários / objetos)</option>
+        <option value="ex14">Exercício 14 (Avançado): Fábrica de Feitiços Modulares (funções com parâmetros)</option>
+        <option value="ex15">Exercício 15 (Avançado): Calculadora de Recompensa de XP (função com retorno numérico)</option>
+        
+        <!-- Nível 4: Especialista / Master -->
+        <option value="ex16">Exercício 16 (Especialista): O Alquimista de Strings (métodos de manipulação)</option>
+        <option value="ex17">Exercício 17 (Especialista): O Rastreador de Vetores Matriciais (matrizes / listas aninhadas)</option>
+        <option value="ex18">Exercício 18 (Especialista): Simulador de Gravidade e Queda (funções matemáticas e loop)</option>
+        <option value="ex19">Exercício 19 (Especialista): Gerador de Senhas Criptografadas (randomização e arrays)</option>
+        <option value="ex20">Exercício 20 (Especialista): O Núcleo do Reator Neural (algoritmo complexo com validação total)</option>
+      </select>
+    </div>
+
+    <div class="glass-card">
+      <div class="label-title">2. Conceito e Missão do Laboratório</div>
+      <div id="conceptText" class="concept-explanation"></div>
+    </div>
+
+    <div class="glass-card">
+      <div class="label-title">
+        <span>3. Editor de Código Estelar (Modifique à vontade)</span>
+        <span class="status-badge status-ready">Tipagem Rigorosa Ativa</span>
+      </div>
+      <textarea id="codeEditor" class="code-editor" spellcheck="false"></textarea>
+    </div>
+
+    <button class="submit-btn" id="runBtn">
+      🚀 Executar Código em Órbita & Validar Tipos
+    </button>
+
+    <div id="statusBanner" class="match-status-banner banner-empty">
+      <span>ℹ️ Clique no botão acima para compilar e testar sua missão.</span>
+    </div>
+
+    <div class="glass-card">
+      <div class="label-title">
+        <span>Console de Resposta do Sistema</span>
+      </div>
+      <div id="consoleOutput" class="output-box">Aguardando inicialização do ambiente...</div>
+    </div>
+  </div>
+
+  <script>
+    const lessons = {
+      ex1: {
+        explanation: "O comando <code>print()</code> é o canal de transmissão oficial do laboratório. Ele exibe dados textuais, numéricos ou arte ASCII formatada diretamente no console de saída.",
+        defaultCode: 'print("=== BEM-VINDO AO LABS ORBITAL ===")\nprint("  /\\_/\\  ")\nprint(" ( o.o ) ")\nprint("  > ^ <  ")\nprint("Missão 1: Sistema de comunicação estabelecido com sucesso!")'
+      },
+      ex2: {
+        explanation: "Em programação moderna, distinguimos <b>inteiros</b> (<code>int</code>), <b>decimais</b> (<code>float</code>) e <b>textos</b> (<code>str</code>). O operador <code>+</code> entre números realiza soma aritmética pura.",
+        defaultCode: 'nome_tripulante: str = "Commander Alex"\nid_setor: int = 42\nenergia_nobreak: float = 98.75\n\nprint("Tripulante: " + nome_tripulante)\nprint("ID do Setor:")\nprint(id_setor)\nprint("Nível de Energia (%):")\nprint(energia_nobreak)'
+      },
+      ex3: {
+        explanation: "A função <code>input()</code> captura dados inseridos pelo usuário. O valor retornado é sempre do tipo <b>string</b>, exigindo tratamento adequado antes de qualquer operação matemática.",
+        defaultCode: 'nome_agente = input("Identifique o seu nome de agente:")\nbase_operacional = input("Informe sua base (Alpha, Beta, Ômega):")\n\nprint("--- CREDENCIAIS REGISTRADAS ---")\nprint("Agente: " + nome_agente)\nprint("Base: " + base_operacional)'
+      },
+      ex4: {
+        explanation: "O <b>Casting</b> (conversão de tipos) é essencial. Como <code>input()</code> retorna texto, usamos <code>int()</code> ou <code>float()</code> para converter strings numéricas em valores matemáticos reais, evitando concatenações indevidas.",
+        defaultCode: 'entrada_nivel = "15"\nentrada_bonus = "5"\n\n# Convertendo strings para inteiros explicitamente\nnivel_atual = int(entrada_nivel)\nbonus = int(entrada_bonus)\n\nnivel_total = nivel_atual + bonus\n\nprint("Nível Inicial: " + nivel_atual)\nprint("Nível Final com Bônus:")\nprint(nivel_total)'
+      },
+      ex5: {
+        explanation: "Utilizamos operadores aritméticos avançados (<code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>**</code>) para calcular recursos de naves, consumo energético e bônus de performance.",
+        defaultCode: 'cristais_coletados = 12\nmultiplicador_setor = 3\ncristais_extras = 5\n\ntotal_bruto = cristais_coletados * multiplicador_setor\ntotal_final = total_bruto + cristais_extras\n\nprint("Cristais Processados:")\nprint(total_final)'
+      },
+      ex6: {
+        explanation: "Estruturas condicionais <code>if / else</code> avaliam expressões booleanas (<code>True</code> ou <code>False</code>), agindo como portões lógicos de segurança em naves e sistemas.",
+        defaultCode: 'nivel_autorizacao = 3\n\nif nivel_autorizacao >= 5:\n    print(" Acesso total liberado ao Núcleo Central!")\nelse:\n    print(" Acesso restrito! Nível de autorização insuficiente.")'
+      },
+      ex7: {
+        explanation: "O uso de <code>elif</code> permite criar múltiplos desvios lógicos em cascata, ideal para classificar estados operacionais, urgências e patentes de agentes.",
+        defaultCode: 'temperatura_reator = 85\n\nif temperatura_reator > 90:\n    print(" ALERTA MÁXIMO: Risco de fusão nuclear!")\nelif temperatura_reator >= 70:\n    print(" ATENÇÃO: Temperatura elevando-se.")\nelse:\n    print(" Sistema operando em parâmetros normais.")'
+      },
+      ex8: {
+        explanation: "Operadores lógicos como <code>and</code> (E) e <code>or</code> (OU) permitem combinar múltiplas condições simultâneas para validações de segurança complexas.",
+        defaultCode: 'biometria_ok = True\ncodigo_mestre = 1234\n\nif biometria_ok and codigo_mestre == 1234:\n    print(" Cofre quântico aberto com sucesso!")\nelse:\n    print(" Falha na autenticação de segurança!")'
+      },
+      ex9: {
+        explanation: "O laço <code>for</code> combinado com <code>range(inicio, fim)</code> automatiza sequências numéricas exatas, perfeito para ciclos de recarga, contagens regressivas e testes.",
+        defaultCode: 'print("Iniciando sequência de ignição dos propulsores...")\n\nfor i in range(1, 6):\n    print("Contagem regressiva em andamento...")\n    print(i)\n\nprint(" Decolagem autorizada!")'
+      },
+      ex10: {
+        explanation: "O laço <code>while</code> executa repetições <b>enquanto</b> a condição lógica permanecer verdadeira. Devemos sempre alterar a variável de controle para evitar loops infinitos.",
+        defaultCode: 'bateria_drone = 3\n\nwhile bateria_drone > 0:\n    print("Drone em patrulha. Carga restante:")\n    print(bateria_drone)\n    bateria_drone = bateria_drone - 1\n\nprint(" Bateria esgotada! Retornando à base de recarga.")'
+      },
+      ex11: {
+        explanation: "Listas armazenam múltiplos valores indexados ordenadamente dentro de colchetes <code>[]</code>. Podemos acessar qualquer elemento informando o seu índice numérico.",
+        defaultCode: 'arsenal_nave = ["Laser de Íons", "Escudo Térmico", "Propulsor de Dobra"]\n\nprint("Item primário do arsenal:")\nprint(arsenal_nave[0])\nprint("Item secundário:")\nprint(arsenal_nave[1])'
+      },
+      ex12: {
+        explanation: "Podemos iterar diretamente sobre os elementos de uma lista utilizando um loop <code>for item in lista</code>, percorrendo todo o inventário de forma limpa.",
+        defaultCode: 'tarefas_pendentes = ["Calibrar radares", "Sincronizar IA", "Limpar filtros de ar"]\n\nprint("--- LISTA DE TAREFAS DA ÓRBITA ---")\nfor tarefa in tarefas_pendentes:\n    print("[ ] " + tarefa)'
+      },
+      ex13: {
+        explanation: "Dicionários organizam dados em formato de pares <b>chave-valor</b> utilizando chaves <code>{}</code>, permitindo modelar entidades complexas como perfis de naves ou status de frotas.",
+        defaultCode: 'nave_dados = {\n    "modelo": "Titan-X",\n    "tripulantes": 4,\n    "blindagem": 95.5\n}\n\nprint("Modelo da Nave:")\nprint(nave_dados["modelo"])\nprint("Número de Tripulantes:")\nprint(nave_dados["tripulantes"])'
+      },
+      ex14: {
+        explanation: "Funções personalizadas com <code>def</code> agrupam rotinas reutilizáveis. Podemos passar parâmetros customizados para alterar o comportamento interno da função.",
+        defaultCode: 'def calibrar_escudo(setor: str, potencia: int):\n    print(" Calibrando setor: " + setor)\n    print("Nível de potência ajustado para:")\n    print(potencia)\n    print("-----------------------------------")\n\ncalibrar_escudo("Setor Alpha", 85)\ncalibrar_escudo("Setor Beta", 100)'
+      },
+      ex15: {
+        explanation: "Funções com instrução <code>return</code> calculam resultados e devolvem o valor processado para quem as chamou, permitindo atribuições diretas em variáveis.",
+        defaultCode: 'def calcular_bonus_xp(horas_estudo: int, nivel_atual: int) -> int:\n    ganho_base = horas_estudo * 50\n    total_xp = ganho_base + (nivel_atual * 10)\n    return total_xp\n\nrecompensa_total = calcular_bonus_xp(6, 4)\nprint("XP Total Conquistado na Missão:")\nprint(recompensa_total)'
+      },
+      ex16: {
+        explanation: "Strings possuem métodos nativos poderosos como <code>.upper()</code> (maiúsculas), <code>.lower()</code> (minúsculas) e <code>.replace()</code> para formatação de dados textuais.",
+        defaultCode: 'codigo_secreto = "alerta de segurança estelar"\n\nprint("Original:")\nprint(codigo_secreto)\nprint("Em Caixa Alta (Maiúsculas):")\nprint(codigo_secreto.upper())'
+      },
+      ex17: {
+        explanation: "Matrizes são listas bidimensionais (listas dentro de listas), muito utilizadas para representar mapas estelares, tabuleiros e grades de coordenadas espaciais.",
+        defaultCode: 'mapa_radar = [\n    [0, 1, 0],\n    [1, 1, 1],\n    [0, 0, 0]\n][1]\n\nprint("Linha central do radar detectada:")\nprint(mapa_radar)'
+      },
+      ex18: {
+        explanation: "Algoritmos matemáticos aplicados simulam fenômenos físicos reais, como calcular a velocidade de reentrada atmosférica ou o decaimento exponencial de energia.",
+        defaultCode: 'def simular_queda(massa: float, gravidade: float) -> float:\n    for t in range(1, 4):\n        velocidade = massa * gravidade * t\n        print("Tempo " + t + "s -> Velocidade:")\n        print(velocidade)\n\nsimular_queda(10.0, 9.8)'
+      },
+      ex19: {
+        explanation: "Geradores de chaves utilizam coleções de caracteres e operações matemáticas para compor tokens de acesso seguros para os terminais do laboratório.",
+        defaultCode: 'def gerar_token_acesso() -> str:\n    prefixo = "LABS-"\n    codigo_aleatorio = 9482\n    token_final = prefixo + codigo_aleatorio\n    return token_final\n\nprint("Chave de Acesso Gerada:")\nprint(gerar_token_acesso())'
+      },
+      ex20: {
+        explanation: "O desafio final do Núcleo Neural integra condicionais, loops, conversões de tipos estáticos e funções para processar o diagnóstico completo da estação orbital.",
+        defaultCode: 'def diagnostico_geral(nucleos_ativos: int, estabilidade: float) -> str:\n    print("--- INICIANDO DIAGNÓSTICO DO NÚCLEO ---")\n    if nucleos_ativos >= 4 and estabilidade >= 90.0:\n        return "STATUS: SISTEMA ESTÁVEL EM ÓRBITA PERFEITA!"\n    else:\n        return "STATUS: ALERTA! NECESSÁRIA MANUTENÇÃO IMEDIATA."\n\nresultado = diagnostico_geral(5, 95.5)\nprint(resultado)'
+      }
+    };
+
+    const lessonSelect = document.getElementById('lessonSelect');
+    const conceptText = document.getElementById('conceptText');
+    const codeEditor = document.getElementById('codeEditor');
+    const runBtn = document.getElementById('runBtn');
+    const statusBanner = document.getElementById('statusBanner');
+    const consoleOutput = document.getElementById('consoleOutput');
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const htmlRoot = document.documentElement;
+
+    themeToggleBtn.addEventListener('click', () => {
+      const currentTheme = htmlRoot.getAttribute('data-theme');
+      if (currentTheme === 'cyberpunk') {
+        htmlRoot.setAttribute('data-theme', 'holografico');
+        themeToggleBtn.querySelector('span').textContent = '🌞 Modo Holográfico';
+      } else {
+        htmlRoot.setAttribute('data-theme', 'cyberpunk');
+        themeToggleBtn.querySelector('span').textContent = '⚡ Modo Cyberpunk';
+      }
+    });
+
+    function loadLesson(key) {
+      const lesson = lessons[key];
+      if (!lesson) return;
+
+      conceptText.innerHTML = lesson.explanation;
+      codeEditor.value = lesson.defaultCode;
+      
+      statusBanner.className = "match-status-banner banner-empty";
+      statusBanner.innerHTML = "<span>ℹ️ Clique no botão acima para rodar as instruções em órbita.</span>";
+      consoleOutput.textContent = "Aguardando execução...";
+    }
+
+    function runUserCode() {
+      const userCode = codeEditor.value;
+      const logs = [];
+
+      function __print__(...args) {
+        logs.push(args.map(arg => {
+          if (typeof arg === 'object') return JSON.stringify(arg);
+          return String(arg);
+        }).join(' '));
+      }
+
+      function __input__(promptText) {
+        const response = prompt(promptText || "Digite um valor para o sistema:");
+        const finalVal = response !== null ? response : "Valor Padrão";
+        logs.push(`[Entrada do Usuário]: ${finalVal}`);
+        return finalVal;
+      }
+
+      try {
+        const jsCode = transpilePythonToJS(userCode);
+        const executionFunc = new Function('print', 'input', 'range', jsCode);
+        executionFunc(__print__, __input__, pythonRange);
+
+        statusBanner.className = "match-status-banner banner-success";
+        statusBanner.innerHTML = "✅ <b>Sucesso Absoluto!</b> Código executado perfeitamente na órbita do LABS.";
+        consoleOutput.textContent = logs.length > 0 ? logs.join('\n') : "(O código rodou mas não gerou nenhuma saída no comando print)";
+      } catch (err) {
+        statusBanner.className = "match-status-banner banner-error";
+        statusBanner.innerHTML = "❌ <b>Falha na Execução!</b> Verifique a sintaxe ou tipagem estática.";
+        consoleOutput.textContent = "Detalhes do Erro:\n" + err.message;
+      }
+    }
+
+    function pythonRange(start, stop, step) {
+      if (stop === undefined) {
+        stop = start;
+        start = 0;
+      }
+      step = step || 1;
+      const arr = [];
+      if (step > 0) {
+        for (let i = start; i < stop; i += step) arr.push(i);
+      } else {
+        for (let i = start; i > stop; i += step) arr.push(i);
+      }
+      return arr;
+    }
+
+    function transpilePythonToJS(pyCode) {
+      const lines = pyCode.split('\n');
+      const jsLines = [];
+      const indentStack = [0];
+      const declaredVars = new Set();
+
+      for (let rawLine of lines) {
+        if (!rawLine.trim() || rawLine.trim().startsWith('#')) {
+          continue;
+        }
+
+        let indent = rawLine.search(/\S/);
+        if (indent === -1) indent = 0;
+        let line = rawLine.trim();
+
+        line = line.replace(/(["'])(.*?)\1/g, (match, quote, content) => {
+          return quote + content.replace(/\\/g, '\\\\') + quote;
+        });
+
+        while (indent < indentStack[indentStack.length - 1]) {
+          indentStack.pop();
+          jsLines.push('}');
+        }
+
+        if (/^def\s+\w+\s*\(.*\)\s*(->\s*\w+)?\s*:/.test(line)) {
+          line = line.replace(/^def\s+(\w+)\s*\((.*?)\)\s*(->\s*\w+)?\s*:/, (match, fnName, args) => {
+            const cleanArgs = args.split(',').map(arg => arg.split(':')[0].trim()).filter(Boolean).join(', ');
+            return `function ${fnName}(${cleanArgs}) {`;
+          });
+          indentStack.push(indent + 4);
+        }
+        else if (/^if\s+.*:$/.test(line)) {
+          let cond = transformCondition(line.slice(3, -1).trim());
+          line = `if (${cond}) {`;
+          indentStack.push(indent + 4);
+        } else if (/^elif\s+.*:$/.test(line)) {
+          let cond = transformCondition(line.slice(5, -1).trim());
+          line = `else if (${cond}) {`;
+          indentStack.push(indent + 4);
+        } else if (/^else\s*:$/.test(line)) {
+          line = `else {`;
+          indentStack.push(indent + 4);
+        }
+        else if (/^for\s+\w+\s+in\s+range\s*\(.*\)\s*:/.test(line)) {
+          let match = line.match(/^for\s+(\w+)\s+in\s+range\s*\((.*)\)\s*:/);
+          let varName = match[1];
+          let rangeArgs = match[2];
+          line = `for (var ${varName} of range(${rangeArgs})) {`;
+          indentStack.push(indent + 4);
+        }
+        else if (/^for\s+\w+\s+in\s+.*:/.test(line)) {
+          let match = line.match(/^for\s+(\w+)\s+in\s+(.*):/);
+          let varName = match[1];
+          let listExpr = match[2].trim();
+          line = `for (var ${varName} of ${listExpr}) {`;
+          indentStack.push(indent + 4);
+        }
+        else if (/^while\s+.*:$/.test(line)) {
+          let cond = transformCondition(line.slice(6, -1).trim());
+          line = `while (${cond}) {`;
+          indentStack.push(indent + 4);
+        }
+        else if (/^return\s+.*/.test(line)) {
+          // Mantém return intacto
+        }
+        else {
+          if (/^[a-zA-Z_]\w*\s*:\s*[a-zA-Z_]\w*\s*=/.test(line)) {
+            line = line.replace(/^([a-zA-Z_]\w*)\s*:\s*[a-zA-Z_]\w*\s*=/, '$1 =');
+          }
+
+          if (/^[a-zA-Z_]\w*\s*[\+\-\*\/]?=\s*.*/.test(line) && !line.startsWith('return')) {
+            let varName = line.split(/[\+\-\*\/]?=/)[0].trim();
+            if (!declaredVars.has(varName)) {
+              declaredVars.add(varName);
+              line = `var ${line}`;
+            }
+          }
+        }
+
+        jsLines.push(line + ';');
+      }
+
+      while (indentStack.length > 1) {
+        indentStack.pop();
+        jsLines.push('}');
+      }
+
+      return jsLines.join('\n');
+    }
+
+    function transformCondition(cond) {
+      return cond
+        .replace(/\band\b/g, '&&')
+        .replace(/\bor\b/g, '||')
+        .replace(/\bnot\b/g, '!');
+    }
+
+    lessonSelect.addEventListener('change', (e) => loadLesson(e.target.value));
+    runBtn.addEventListener('click', runUserCode);
+
+    codeEditor.addEventListener('keydown', function(e) {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const start = this.selectionStart;
+        const end = this.selectionEnd;
+        this.value = this.value.substring(0, start) + "    " + this.value.substring(end);
+        this.selectionStart = this.selectionEnd = start + 4;
+      }
+    });
+
+    loadLesson('ex1');
+  </script>
+</body>
+</html>

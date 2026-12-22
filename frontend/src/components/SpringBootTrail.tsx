@@ -1,435 +1,107 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from 'react';
 import {
-  BookOpen,
-  Check,
-  CheckCircle2,
-  ChevronDown,
-  Clipboard,
-  Code2,
-  Database,
-  ExternalLink,
-  GitBranch,
-  Play,
-  Server,
-  Sparkles,
-} from "lucide-react";
+  BookOpen, Check, CheckCircle2, ChevronDown, Clipboard, Code2, Database,
+  ExternalLink, FileCode2, FolderOpen, GitBranch, Play, RotateCcw, Server,
+  Sparkles, Terminal, Trophy,
+} from 'lucide-react';
 
 type Step = {
-  id: string;
-  title: string;
-  summary: string;
-  goal: string;
-  topics: string[];
-  checklist: string[];
-  code?: string;
-  command?: string;
-  icon: React.ElementType;
+  id: string; title: string; summary: string; goal: string; topics: string[];
+  checklist: string[]; code?: string; command?: string; intellij?: string[]; icon: React.ElementType;
 };
 
+type Product = { id: number; nome: string; preco: number; categoria: string; estoque: number };
+
 const STEPS: Step[] = [
-  {
-    id: "contexto",
-    title: "Entenda o que vamos construir",
-    summary: "Uma API REST de produtos com Spring Boot, PostgreSQL e Swagger.",
-    goal: "Visualizar o caminho completo antes de escrever código.",
-    topics: ["REST", "cliente-servidor", "JSON", "HTTP"],
-    checklist: [
-      "Entendi que o cliente chama a API por HTTP",
-      "Sei que o recurso principal será Produto",
-      "Reconheço GET, POST e DELETE como ações da API",
-    ],
-    icon: BookOpen,
-  },
-  {
-    id: "projeto",
-    title: "Gere o projeto no Spring Initializr",
-    summary: "Comece com Java 17, Maven e as dependências certas.",
-    goal: "Criar uma base executável e reproduzível.",
-    topics: ["Java 17", "Maven", "Spring Initializr"],
-    checklist: [
-      "Escolhi Java 17",
-      "Escolhi Maven e Spring Boot 3.x",
-      "Adicionei Web, Spring Data JPA, PostgreSQL, Validation e Springdoc OpenAPI",
-    ],
-    command:
-      "https://start.spring.io\n\nGroup: com.exemplo\nArtifact: aulafirjan\nName: aulafirjan",
-    icon: Sparkles,
-  },
-  {
-    id: "pom",
-    title: "Confira o pom.xml",
-    summary: "Dependências são o mapa técnico da aplicação.",
-    goal: "Saber por que cada starter existe e quando ele entra no projeto.",
-    topics: ["spring-boot-starter-web", "spring-boot-starter-data-jpa", "postgresql", "springdoc"],
-    checklist: [
-      "Web cria endpoints REST",
-      "JPA conecta entidades ao banco",
-      "PostgreSQL fornece o driver",
-      "Springdoc gera Swagger UI",
-    ],
-    code: "<dependency>\n  <groupId>org.springframework.boot</groupId>\n  <artifactId>spring-boot-starter-web</artifactId>\n</dependency>\n\n<dependency>\n  <groupId>org.springframework.boot</groupId>\n  <artifactId>spring-boot-starter-data-jpa</artifactId>\n</dependency>",
-    icon: Code2,
-  },
-  {
-    id: "config",
-    title: "Configure o PostgreSQL",
-    summary: "Ligue a aplicação ao banco e defina a porta do servidor.",
-    goal: "Executar a aplicação com uma configuração local clara.",
-    topics: ["application.properties", "PostgreSQL", "JPA/Hibernate"],
-    checklist: [
-      "Criei o banco bdfirjan",
-      "Configurei URL, usuário e senha",
-      "Defini server.port=8080",
-      "Usei ddl-auto=update apenas no ambiente de estudo",
-    ],
-    code: "server.port=8080\nspring.datasource.url=jdbc:postgresql://localhost:5432/bdfirjan\nspring.datasource.username=postgres\nspring.datasource.password=sua_senha\nspring.jpa.hibernate.ddl-auto=update\nspring.jpa.show-sql=true",
-    icon: Database,
-  },
-  {
-    id: "model",
-    title: "Modele o recurso Produto",
-    summary: "A entidade representa a tabela e os dados que a API manipula.",
-    goal: "Mapear id, nome, fabricante e valor com JPA.",
-    topics: ["@Entity", "@Id", "@GeneratedValue", "tabela"],
-    checklist: [
-      "Criei a classe ProdutoModel",
-      "Marquei a classe com @Entity",
-      "Gerei o id automaticamente",
-      "Adicionei construtor vazio e getters/setters",
-    ],
-    code: '@Entity\n@Table(name = "tb_produto")\npublic class ProdutoModel {\n  @Id\n  @GeneratedValue(strategy = GenerationType.IDENTITY)\n  private Long id;\n  private String nome;\n  private String fabricante;\n  private Double valor;\n}',
-    icon: Code2,
-  },
-  {
-    id: "repository",
-    title: "Crie o Repository",
-    summary: "O Spring Data gera operações de persistência a partir de uma interface.",
-    goal: "Consultar e salvar sem escrever SQL básico manualmente.",
-    topics: ["JpaRepository", "persistência", "CRUD"],
-    checklist: [
-      "Criei ProdutoRepository",
-      "Estendi JpaRepository<ProdutoModel, Long>",
-      "Entendi que findAll, findById, save e deleteById já existem",
-    ],
-    code: "@Repository\npublic interface ProdutoRepository\n    extends JpaRepository<ProdutoModel, Long> {\n}",
-    icon: Database,
-  },
-  {
-    id: "service",
-    title: "Organize a regra no Service",
-    summary: "A camada de serviço separa regra de negócio do acesso HTTP.",
-    goal: "Manter o código legível e preparado para evoluir.",
-    topics: ["@Service", "injeção de dependência", "Optional"],
-    checklist: [
-      "Criei ProdutoService",
-      "Injetei ProdutoRepository",
-      "Implementei listarTodos e buscarPorId",
-      "Implementei salvar e deletar",
-    ],
-    code: "@Service\npublic class ProdutoService {\n  private final ProdutoRepository repository;\n\n  public ProdutoService(ProdutoRepository repository) {\n    this.repository = repository;\n  }\n\n  public List<ProdutoModel> listarTodos() {\n    return repository.findAll();\n  }\n}",
-    icon: Server,
-  },
-  {
-    id: "controller",
-    title: "Publique os endpoints REST",
-    summary: "O Controller traduz requisições HTTP em operações do sistema.",
-    goal: "Construir o CRUD essencial de produtos.",
-    topics: ["@RestController", "@RequestMapping", "@GetMapping", "@PostMapping", "@DeleteMapping"],
-    checklist: [
-      "Criei ProdutoController",
-      "Implementei GET /api/produtos",
-      "Implementei GET /api/produtos/{id}",
-      "Implementei POST /api/produtos",
-      "Implementei DELETE /api/produtos/{id}",
-    ],
-    code: '@RestController\n@RequestMapping("/api/produtos")\npublic class ProdutoController {\n  @GetMapping\n  public ResponseEntity<List<ProdutoModel>> listar() {\n    return ResponseEntity.ok(service.listarTodos());\n  }\n\n  @PostMapping\n  public ResponseEntity<ProdutoModel> criar(@RequestBody ProdutoModel produto) {\n    return ResponseEntity.status(HttpStatus.CREATED)\n        .body(service.salvar(produto));\n  }\n}',
-    icon: ExternalLink,
-  },
-  {
-    id: "executar",
-    title: "Execute e teste a API",
-    summary: "Agora transforme o código em evidência funcionando.",
-    goal: "Validar a aplicação por terminal e observar os dados no banco.",
-    topics: ["mvnw", "curl", "status HTTP"],
-    checklist: [
-      "Executei ./mvnw spring-boot:run",
-      "Testei GET no navegador ou curl",
-      "Criei um produto com POST",
-      "Confirmei resposta 201 no cadastro",
-      "Testei a remoção com DELETE",
-    ],
-    command:
-      './mvnw spring-boot:run\n\ncurl http://localhost:8080/api/produtos\n\ncurl -X POST http://localhost:8080/api/produtos \\\n  -H "Content-Type: application/json" \\\n  -d \'{"nome":"Notebook","fabricante":"Firjan","valor":2999.90}\'',
-    icon: Play,
-  },
-  {
-    id: "swagger",
-    title: "Documente com Swagger e entregue",
-    summary: "Finalize com documentação interativa, testes e uma pequena retrospectiva.",
-    goal: "Deixar o projeto fácil de entender, demonstrar e continuar.",
-    topics: ["OpenAPI 3", "Swagger UI", "testes", "README"],
-    checklist: [
-      "Acessei /swagger-ui/index.html",
-      "Testei GET e POST pelo Swagger",
-      "Escrevi um README com como executar",
-      "Adicionei pelo menos um teste automatizado",
-      "Registrei o que aprendi e o próximo passo",
-    ],
-    command: "http://localhost:8080/swagger-ui/index.html",
-    icon: GitBranch,
-  },
+  { id: 'visao', title: 'Entenda o projeto e o fluxo da API', summary: 'Você vai construir e testar uma API de produtos, acompanhando o pacote por cada camada.', goal: 'Compreender o caminho HTTP → Controller → Service → Repository → banco → JSON.', topics: ['REST', 'JSON', 'HTTP', 'camadas'], checklist: ['Identifiquei o recurso Produto', 'Entendi a separação cliente/servidor', 'Reconheci GET, POST, PUT e DELETE'], icon: BookOpen },
+  { id: 'intellij-novo', title: 'Crie o projeto diretamente na IntelliJ IDEA', summary: 'Use File > New > Project > Spring Boot; não é necessário abrir o Initializr no navegador.', goal: 'Criar o projeto dentro da IDE, com SDK, Maven e dependências definidos no assistente.', topics: ['IntelliJ IDEA', 'New Project', 'Spring Boot'], intellij: ['Abra a IntelliJ IDEA e selecione New Project.', 'No menu lateral, escolha Spring Boot.', 'Em Name, use springbootapi; em Group, use com.exemplo.', 'Selecione JDK 17 ou superior e Maven como build tool.', 'Avance para Dependencies e adicione Spring Web, Spring Data JPA, Validation, PostgreSQL Driver e Springdoc OpenAPI.', 'Clique em Create e aguarde a sincronização do Maven.'], checklist: ['Criei o projeto pelo menu Spring Boot da IntelliJ', 'Escolhi JDK 17', 'Escolhi Maven', 'Adicionei as dependências do projeto'], command: 'IntelliJ IDEA\n└── File\n    └── New\n        └── Project\n            └── Spring Boot\n\nName: springbootapi\nGroup: com.exemplo\nJDK: 17\nBuild: Maven', icon: Sparkles },
+  { id: 'intellij-projeto', title: 'Reconheça a estrutura criada pela IDE', summary: 'Antes de codar, localize pom.xml, src/main/java, resources e src/test.', goal: 'Navegar pelo projeto sem depender de arquivos escondidos ou comandos externos.', topics: ['Project view', 'src/main/java', 'resources', 'test'], intellij: ['Na janela Project, abra src/main/java e localize o pacote raiz.', 'Abra src/main/resources para encontrar application.properties.', 'Abra pom.xml e confira as dependências importadas.', 'Use a aba Maven para executar Lifecycle > test e Lifecycle > package.', 'Crie os pacotes model, repository, service, controller e exception dentro do pacote raiz.'], checklist: ['Localizei pom.xml', 'Encontrei a classe Application', 'Reconheci main/java e main/resources', 'Criei os pacotes por New > Package'], code: 'src\n├── main\n│   ├── java/com/exemplo/springbootapi\n│   │   ├── controller\n│   │   ├── exception\n│   │   ├── model\n│   │   ├── repository\n│   │   └── service\n│   └── resources/application.properties\n└── test', icon: FolderOpen },
+  { id: 'pom', title: 'Leia e ajuste o pom.xml', summary: 'O Maven declara tudo que a aplicação precisa para compilar e executar.', goal: 'Relacionar cada dependência ao comportamento que você verá no laboratório.', topics: ['Maven', 'Spring Web', 'JPA', 'Validation', 'PostgreSQL'], checklist: ['Entendi spring-boot-starter-web', 'Entendi Spring Data JPA', 'Adicionei PostgreSQL Driver', 'Adicionei Validation e Springdoc'], code: '<dependency>\n  <groupId>org.springframework.boot</groupId>\n  <artifactId>spring-boot-starter-web</artifactId>\n</dependency>\n<dependency>\n  <groupId>org.springframework.boot</groupId>\n  <artifactId>spring-boot-starter-data-jpa</artifactId>\n</dependency>\n<dependency>\n  <groupId>org.postgresql</groupId>\n  <artifactId>postgresql</artifactId>\n  <scope>runtime</scope>\n</dependency>', intellij: ['Depois de editar o pom.xml, clique no ícone de recarregar Maven.', 'Leia o painel Build para localizar erros de dependência.', 'Use Alt+Enter quando a IntelliJ sugerir importar uma dependência.'], icon: Code2 },
+  { id: 'config', title: 'Configure application.properties', summary: 'Defina a porta, o banco e o comportamento do Hibernate.', goal: 'Fazer a aplicação iniciar com uma configuração local previsível.', topics: ['server.port', 'datasource', 'ddl-auto'], checklist: ['Configurei a porta 8080', 'Criei o banco local', 'Configurei usuário e senha', 'Entendi o risco de ddl-auto=update'], code: 'spring.application.name=springbootapi\nserver.port=8080\nspring.datasource.url=jdbc:postgresql://localhost:5432/springbootapi\nspring.datasource.username=postgres\nspring.datasource.password=sua_senha\nspring.jpa.hibernate.ddl-auto=update\nspring.jpa.show-sql=true', intellij: ['Use Ctrl+Shift+F10 para executar a aplicação.', 'Leia o Run console e confirme “Started ... in ... seconds”.', 'Se o banco ainda não estiver pronto, valide host, porta, nome e credenciais.'], icon: Database },
+  { id: 'entity-dto', title: 'Modele Produto e crie o DTO de entrada', summary: 'A Entity representa a tabela; o DTO controla o que a API aceita.', goal: 'Evitar expor o modelo interno diretamente e validar os campos recebidos.', topics: ['@Entity', '@Id', 'DTO', '@NotBlank', '@Positive'], checklist: ['Criei Produto com id, nome, preco, categoria e estoque', 'Adicionei @Entity e @GeneratedValue', 'Criei ProdutoRequest', 'Validei nome, preço e categoria'], code: '@Entity\n@Table(name = "produto")\npublic class Produto {\n  @Id @GeneratedValue\n  private Long id;\n  @NotBlank private String nome;\n  @Positive private BigDecimal preco;\n  @NotBlank private String categoria;\n  private Integer estoque;\n}\n\npublic record ProdutoRequest(\n  @NotBlank String nome,\n  @Positive BigDecimal preco,\n  @NotBlank String categoria,\n  Integer estoque) {}', intellij: ['Use Alt+Insert para gerar construtores, getters e setters.', 'Use a inspeção da IDE para importar jakarta.persistence e jakarta.validation.', 'Coloque o cursor sobre um erro vermelho e escolha a correção sugerida.'], icon: FileCode2 },
+  { id: 'repository', title: 'Crie o Repository com Spring Data', summary: 'A interface herda o CRUD e pode declarar consultas pelo nome do método.', goal: 'Persistir e consultar produtos sem escrever o SQL básico manualmente.', topics: ['@Repository', 'JpaRepository', 'findById', 'existsByNome'], checklist: ['Estendi JpaRepository<Produto, Long>', 'Usei save, findAll e findById', 'Criei existsByNome para a regra de duplicidade'], code: '@Repository\npublic interface ProdutoRepository\n    extends JpaRepository<Produto, Long> {\n  boolean existsByNomeIgnoreCase(String nome);\n}', icon: Database },
+  { id: 'service', title: 'Implemente o Service e as regras', summary: 'O Service coordena persistência, valida duplicidade e traduz ausência em erro.', goal: 'Manter o Controller fino e concentrar decisões de negócio em um lugar.', topics: ['@Service', '@Transactional', 'regra de negócio', '404', '409'], checklist: ['Criei ProdutoService', 'Implementei listar, buscar, criar, atualizar e remover', 'Bloqueei nome duplicado', 'Bloqueei preço menor ou igual a zero'], code: '@Service\n@Transactional\npublic class ProdutoService {\n  public Produto criar(ProdutoRequest dto) {\n    if (repository.existsByNomeIgnoreCase(dto.nome()))\n      throw new ProductConflictException("Nome já existe");\n    return repository.save(toEntity(dto));\n  }\n\n  public Produto buscar(Long id) {\n    return repository.findById(id)\n      .orElseThrow(() -> new ProductNotFoundException(id));\n  }\n}', icon: Server },
+  { id: 'controller', title: 'Publique o CRUD no Controller', summary: 'Converta as ações do Service em endpoints HTTP previsíveis.', goal: 'Implementar o contrato que o frontend e o laboratório visual conseguem consumir.', topics: ['@RestController', 'GET', 'POST', 'PUT', 'DELETE'], checklist: ['Criei GET /api/produtos', 'Criei GET /api/produtos/{id}', 'Criei POST /api/produtos', 'Criei PUT /api/produtos/{id}', 'Criei DELETE /api/produtos/{id}'], code: '@RestController\n@RequestMapping("/api/produtos")\npublic class ProdutoController {\n  @GetMapping\n  List<Produto> listar() { return service.listar(); }\n\n  @PostMapping\n  ResponseEntity<Produto> criar(@Valid @RequestBody ProdutoRequest dto) {\n    return ResponseEntity.status(CREATED).body(service.criar(dto));\n  }\n\n  @PutMapping("/{id}")\n  Produto atualizar(@PathVariable Long id, @Valid @RequestBody ProdutoRequest dto) {\n    return service.atualizar(id, dto);\n  }\n\n  @DeleteMapping("/{id}")\n  ResponseEntity<Void> remover(@PathVariable Long id) {\n    service.remover(id);\n    return ResponseEntity.noContent().build();\n  }\n}', icon: ExternalLink },
+  { id: 'erros', title: 'Trate erros e status HTTP', summary: 'Respostas úteis explicam ao cliente o que aconteceu.', goal: 'Diferenciar JSON inválido, validação, recurso ausente e conflito de negócio.', topics: ['400', '404', '409', '422', '@RestControllerAdvice'], checklist: ['Tratei JSON malformado como 400', 'Tratei produto ausente como 404', 'Tratei nome duplicado como 409', 'Criei resposta padronizada de erro'], code: '@RestControllerAdvice\npublic class ApiExceptionHandler {\n  @ExceptionHandler(ProductNotFoundException.class)\n  ResponseEntity<?> notFound(ProductNotFoundException ex) {\n    return ResponseEntity.status(HttpStatus.NOT_FOUND)\n      .body(Map.of("error", "Not Found", "message", ex.getMessage()));\n  }\n}', icon: GitBranch },
+  { id: 'intellij-teste', title: 'Execute e teste usando os recursos da IntelliJ', summary: 'Use Run, Debug, HTTP Client e testes JUnit dentro da IDE.', goal: 'Validar o projeto sem sair da IntelliJ e registrar evidências do funcionamento.', topics: ['Run', 'Debug', 'HTTP Client', 'JUnit'], intellij: ['Clique no ícone verde ao lado do método main.', 'Crie um arquivo requests.http na raiz do projeto.', 'Use o botão Run do IntelliJ HTTP Client para enviar as requisições.', 'Coloque um breakpoint no Controller e execute em Debug.', 'Rode os testes pela classe ou pelo painel Maven.'], checklist: ['Executei a aplicação pela IntelliJ', 'Enviei GET pelo HTTP Client', 'Enviei POST com payload válido', 'Testei payload inválido', 'Usei um breakpoint para acompanhar o fluxo'], command: '### requests.http\nGET http://localhost:8080/api/produtos\n\n### criar\nPOST http://localhost:8080/api/produtos\nContent-Type: application/json\n\n{\n  "nome": "Teclado",\n  "preco": 250,\n  "categoria": "Periféricos",\n  "estoque": 12\n}', icon: Terminal },
+  { id: 'swagger-entrega', title: 'Documente, compare cenários e entregue', summary: 'Use Swagger e o laboratório visual anexado para praticar os mesmos fluxos.', goal: 'Consolidar o aprendizado criando evidências: código, testes, respostas e README.', topics: ['Swagger UI', 'quiz', 'simulação', 'README'], checklist: ['Acessei /swagger-ui/index.html', 'Testei os quatro verbos', 'Executei os cenários do laboratório visual', 'Atualizei o README', 'Fiz uma retrospectiva do que aprendi'], command: 'http://localhost:8080/swagger-ui/index.html\n\nMaterial anexado:\n/labs/springbootapi-main-intellij.zip', icon: Trophy },
 ];
 
-const STORAGE_KEY = "ti-spring-boot-trail-progress";
+const QUESTIONS = [
+  ['Qual camada recebe a requisição HTTP?', ['Repository', 'Controller', 'Entity', 'Database'], 1, 'O Controller conversa com o cliente HTTP e delega a regra.'],
+  ['Qual interface fornece CRUD pronto?', ['JpaRepository', 'HttpRepository', 'CrudController', 'DataService'], 0, 'JpaRepository oferece save, findAll, findById e delete.'],
+  ['Qual anotação lê JSON do body?', ['@PathVariable', '@Value', '@RequestBody', '@Entity'], 2, '@RequestBody converte o JSON em um objeto Java.'],
+  ['Qual status indica recurso não encontrado?', ['201', '204', '400', '404'], 3, '404 Not Found comunica que o recurso não existe.'],
+  ['Qual propriedade altera a porta?', ['server.port', 'spring.http.port', 'app.port', 'http.number'], 0, 'Exemplo: server.port=8080.'],
+  ['Onde fica uma regra como nome duplicado?', ['Controller', 'Service', 'HTML', 'pom.xml'], 1, 'Regra de negócio deve ficar no Service.'],
+] as const;
+
+const STORAGE_KEY = 'ti-spring-boot-intellij-trail';
+
+const RunningAttachedProject: React.FC = () => (
+  <section className="card card-glow border-lime-300/30">
+    <header className="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div>
+        <span className="hero-eyebrow"><Play className="h-3.5 w-3.5" /> PROJETO EM EXECUÇÃO</span>
+        <h3 className="text-xl font-bold title-glow mt-1">Springboot API Lab</h3>
+        <p className="text-sm txt-dim mt-1 max-w-3xl">
+          O projeto enviado está executando dentro da trilha. Os alunos podem configurar requisições,
+          acompanhar as camadas da API, testar erros, responder ao quiz e manipular a tabela de produtos.
+        </p>
+      </div>
+      <a className="btn-primary text-sm" href="/labs/springbootapi/index.html" target="_blank" rel="noreferrer">
+        <ExternalLink className="h-4 w-4" /> Abrir em nova aba
+      </a>
+    </header>
+    <div className="overflow-hidden rounded-2xl border border-lime-300/20 bg-black/20">
+      <iframe
+        title="Springboot API Lab — projeto anexado em execução"
+        src="/labs/springbootapi/index.html"
+        className="h-[760px] w-full border-0 sm:h-[820px]"
+        loading="lazy"
+      />
+    </div>
+    <p className="mt-3 text-xs txt-faint">
+      Laboratório executável localmente na plataforma; os dados da tabela são simulados no navegador e não alteram o banco da turma.
+    </p>
+  </section>
+);
+
+const RequestLab: React.FC = () => {
+  const [method, setMethod] = useState('POST');
+  const [endpoint, setEndpoint] = useState('/api/produtos');
+  const [body, setBody] = useState('{\n  "nome": "Teclado",\n  "preco": 250,\n  "categoria": "Periféricos",\n  "estoque": 12\n}');
+  const [response, setResponse] = useState('Aguardando requisição...');
+  const [products, setProducts] = useState<Product[]>([{ id: 101, nome: 'Mouse', preco: 120, categoria: 'Periféricos', estoque: 8 }]);
+  const [eventos, setEventos] = useState<string[]>(['request pipeline · pronto']);
+  const send = () => {
+    let parsed: any = null;
+    try { parsed = body ? JSON.parse(body) : null; } catch { setResponse('400 Bad Request\nJSON inválido: corrija a sintaxe antes do Controller.'); setEventos((e) => [`400 · Jackson rejeitou o JSON`, ...e].slice(0, 6)); return; }
+    const id = Number(endpoint.match(/\/(\d+)$/)?.[1] || 0);
+    if (method === 'GET') { const found = id ? products.find((p) => p.id === id) : products; setResponse(found ? `200 OK\n${JSON.stringify(found, null, 2)}` : '404 Not Found\nProduto não encontrado.'); setEventos((e) => [`GET · Repository consultou ${id || 'todos'}`, ...e].slice(0, 6)); return; }
+    if (method === 'DELETE') { if (!id || !products.some((p) => p.id === id)) { setResponse('404 Not Found\nO Service não encontrou o produto.'); return; } setProducts((p) => p.filter((item) => item.id !== id)); setResponse('204 No Content\nProduto removido pelo Repository.'); setEventos((e) => [`DELETE · produto #${id}`, ...e].slice(0, 6)); return; }
+    if (!parsed?.nome || Number(parsed.preco) <= 0) { setResponse('422 Unprocessable Entity\nValidação ou regra de negócio rejeitou o payload.'); setEventos((e) => [`422 · validação interrompeu o fluxo`, ...e].slice(0, 6)); return; }
+    const next = { id: id || Math.floor(Math.random() * 800) + 200, nome: parsed.nome, preco: Number(parsed.preco), categoria: parsed.categoria || 'Geral', estoque: Number(parsed.estoque || 0) };
+    setProducts((p) => method === 'PUT' ? p.map((item) => item.id === id ? next : item) : [...p, next]); setResponse(`${method === 'PUT' ? '200 OK' : '201 Created'}\n${JSON.stringify(next, null, 2)}`); setEventos((e) => [`${method} · Controller → Service → Repository`, ...e].slice(0, 6));
+  };
+  const preset = (kind: string) => { if (kind === 'valid') { setMethod('POST'); setEndpoint('/api/produtos'); setBody('{\n  "nome": "Teclado",\n  "preco": 250,\n  "categoria": "Periféricos",\n  "estoque": 12\n}'); } if (kind === 'invalid') setBody('{\n  "nome": "",\n  "preco": 0\n}'); if (kind === 'missing') { setMethod('GET'); setEndpoint('/api/produtos/999'); setBody(''); } };
+  return <section className="card card-glow"><header className="flex flex-wrap items-center justify-between gap-3 mb-4"><div><span className="hero-eyebrow"><Sparkles className="h-3.5 w-3.5" /> LABORATÓRIO VISUAL</span><h3 className="text-xl font-bold title-glow mt-1">Simule o fluxo da API</h3><p className="text-sm txt-dim mt-1">Inspirado no projeto anexado: configure a requisição e observe Controller, Service e Repository reagirem.</p></div><span className="badge-neon">sem banco real</span></header><div className="flex flex-wrap gap-2 mb-3"><button className="chip-tag" onClick={() => preset('valid')}>Payload válido</button><button className="chip-tag" onClick={() => preset('invalid')}>Regra inválida</button><button className="chip-tag" onClick={() => preset('missing')}>ID inexistente</button></div><div className="grid grid-cols-1 lg:grid-cols-2 gap-4"><div><div className="flex gap-2 mb-2"><select className="input-field w-24 font-mono" value={method} onChange={(e) => setMethod(e.target.value)}><option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option></select><input className="input-field font-mono flex-1" value={endpoint} onChange={(e) => setEndpoint(e.target.value)} /></div><textarea className="input-field w-full font-mono text-xs" rows={9} value={body} onChange={(e) => setBody(e.target.value)} placeholder="JSON da requisição" /><button className="btn-primary mt-2" onClick={send}><Play className="h-4 w-4" /> Enviar requisição</button></div><div><p className="text-xs uppercase tracking-wider txt-faint mb-2">Resposta simulada</p><pre className="rounded-xl bg-black/30 border border-white/10 p-4 min-h-[220px] overflow-auto text-xs leading-5 txt-dim"><code>{response}</code></pre><div className="mt-2 space-y-1 text-xs txt-faint">{eventos.map((event, i) => <p key={`${event}-${i}`}>› {event}</p>)}</div></div></div><div className="mt-4 rounded-xl glass p-3"><div className="flex items-center justify-between mb-2"><span className="text-sm font-semibold">Tabela em memória</span><span className="chip-tag">{products.length} registro(s)</span></div><div className="overflow-x-auto"><table className="w-full text-xs"><thead className="txt-faint text-left"><tr><th className="p-2">ID</th><th className="p-2">Nome</th><th className="p-2">Preço</th><th className="p-2">Categoria</th></tr></thead><tbody>{products.map((p) => <tr key={p.id} className="border-t divider"><td className="p-2 neon">#{p.id}</td><td className="p-2">{p.nome}</td><td className="p-2">R$ {p.preco.toFixed(2)}</td><td className="p-2 txt-dim">{p.categoria}</td></tr>)}</tbody></table></div></div></section>;
+};
+
+const Quiz: React.FC = () => { const [index, setIndex] = useState(0); const [score, setScore] = useState(0); const [answer, setAnswer] = useState<number | null>(null); const question = QUESTIONS[index]; const choose = (value: number) => { if (answer !== null) return; setAnswer(value); if (value === question[2]) setScore((s) => s + 1); }; return <section className="card"><header className="flex items-center justify-between gap-3 mb-3"><h3 className="font-semibold flex items-center gap-2"><Trophy className="h-4 w-4 neon-amber" /> Quiz rápido</h3><span className="chip-tag">{score}/{QUESTIONS.length}</span></header><p className="text-xs txt-faint mb-2">Questão {index + 1} de {QUESTIONS.length} · {question[0]}</p><div className="grid grid-cols-1 sm:grid-cols-2 gap-2">{question[1].map((option, i) => <button key={option} className={`text-left rounded-xl border p-3 text-sm transition ${answer === i ? i === question[2] ? 'border-lime-300/60 neon-lime' : 'border-red-300/60 text-red-300' : 'border-white/10 hover:border-cyan-300/50'}`} onClick={() => choose(i)}>{option}</button>)}</div>{answer !== null && <div className="mt-3 flex flex-wrap items-center justify-between gap-3"><p className="text-sm txt-dim">{answer === question[2] ? 'Correto! ' : 'Quase. '}{question[3]}</p><button className="btn-secondary text-sm" onClick={() => { setIndex((i) => (i + 1) % QUESTIONS.length); setAnswer(null); }}><RotateCcw className="h-4 w-4" /> Próxima</button></div>}</section>; };
 
 const SpringBootTrail: React.FC = () => {
-  const [aberta, setAberta] = useState("contexto");
-  const [concluidas, setConcluidas] = useState<string[]>(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-      return Array.isArray(saved) ? saved : [];
-    } catch {
-      return [];
-    }
-  });
-  const [itensMarcados, setItensMarcados] = useState<Record<string, string[]>>(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(`${STORAGE_KEY}-checklist`) || "{}");
-      return saved && typeof saved === "object" ? saved : {};
-    } catch {
-      return {};
-    }
-  });
+  const [aberta, setAberta] = useState('intellij-novo');
+  const [concluidas, setConcluidas] = useState<string[]>(() => { try { const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); return Array.isArray(s) ? s : []; } catch { return []; } });
+  const [itens, setItens] = useState<Record<string, string[]>>(() => { try { const s = JSON.parse(localStorage.getItem(`${STORAGE_KEY}-checklist`) || '{}'); return s && typeof s === 'object' ? s : {}; } catch { return {}; } });
   const [copiado, setCopiado] = useState<string | null>(null);
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(concluidas));
-  }, [concluidas]);
-  useEffect(() => {
-    localStorage.setItem(`${STORAGE_KEY}-checklist`, JSON.stringify(itensMarcados));
-  }, [itensMarcados]);
-
-  const progresso = useMemo(
-    () => Math.round((concluidas.length / STEPS.length) * 100),
-    [concluidas],
-  );
-  const alternarConclusao = (id: string) =>
-    setConcluidas((atual) =>
-      atual.includes(id) ? atual.filter((item) => item !== id) : [...atual, id],
-    );
-  const alternarChecklist = (stepId: string, item: string) =>
-    setItensMarcados((atual) => {
-      const itens = atual[stepId] || [];
-      return {
-        ...atual,
-        [stepId]: itens.includes(item) ? itens.filter((valor) => valor !== item) : [...itens, item],
-      };
-    });
-  const copiar = async (id: string, texto: string) => {
-    try {
-      await navigator.clipboard.writeText(texto);
-      setCopiado(id);
-      window.setTimeout(() => setCopiado(null), 1600);
-    } catch {
-      setCopiado(null);
-    }
-  };
-
-  return (
-    <div className="space-y-5">
-      <section className="card card-glow">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
-          <div>
-            <span className="hero-eyebrow">
-              <Sparkles className="h-3.5 w-3.5" /> LABORATÓRIO GUIADO · FIRJAN
-            </span>
-            <h2 className="text-2xl md:text-3xl font-bold title-glow mt-2">
-              Construa sua primeira API Spring Boot
-            </h2>
-            <p className="text-sm txt-dim mt-2 max-w-3xl">
-              Uma trilha prática do projeto vazio até uma API REST de produtos com PostgreSQL, JPA e
-              Swagger. Abra cada etapa, execute o passo e marque o que concluiu.
-            </p>
-          </div>
-          <div className="min-w-[220px] rounded-2xl glass p-4">
-            <div className="flex items-center justify-between text-sm mb-2">
-              <span className="txt-dim">Progresso da trilha</span>
-              <strong className="neon-lime">{progresso}%</strong>
-            </div>
-            <div className="h-2 rounded-full bg-white/10 overflow-hidden">
-              <div
-                className="h-full bg-gradient-to-r from-cyan-400 to-lime-300 transition-all"
-                style={{ width: `${progresso}%` }}
-              />
-            </div>
-            <p className="text-xs txt-faint mt-2">
-              {concluidas.length} de {STEPS.length} etapas concluídas
-            </p>
-          </div>
-        </div>
-        <div className="flex flex-wrap gap-2 mt-5">
-          <span className="chip-info">
-            <Code2 className="h-3.5 w-3.5 neon" /> Java 17
-          </span>
-          <span className="chip-info">
-            <Database className="h-3.5 w-3.5 neon-lime" /> PostgreSQL
-          </span>
-          <span className="chip-info">
-            <Server className="h-3.5 w-3.5 neon-violet" /> Spring Data JPA
-          </span>
-          <span className="chip-info">
-            <ExternalLink className="h-3.5 w-3.5 neon-amber" /> Swagger
-          </span>
-        </div>
-      </section>
-
-      <section className="space-y-3" aria-label="Etapas da trilha Spring Boot">
-        {STEPS.map((step, index) => {
-          const Icon = step.icon;
-          const isOpen = aberta === step.id;
-          const done = concluidas.includes(step.id);
-          return (
-            <article
-              key={step.id}
-              className={`card transition-colors ${isOpen ? "border-cyan-300/40" : "border-white/10"} ${done ? "opacity-90" : ""}`}
-            >
-              <button
-                type="button"
-                className="w-full text-left"
-                onClick={() => setAberta(isOpen ? "" : step.id)}
-                aria-expanded={isOpen}
-              >
-                <div className="flex items-start gap-3">
-                  <div className={`rounded-xl glass p-3 shrink-0 ${done ? "neon-lime" : "neon"}`}>
-                    {done ? <CheckCircle2 className="h-5 w-5" /> : <Icon className="h-5 w-5" />}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs txt-faint">
-                        ETAPA {String(index + 1).padStart(2, "0")}
-                      </span>
-                      {done && <span className="badge-ok">Concluída</span>}
-                    </div>
-                    <h3 className="font-semibold mt-1">{step.title}</h3>
-                    <p className="text-sm txt-dim mt-1">{step.summary}</p>
-                  </div>
-                  <ChevronDown
-                    className={`h-5 w-5 txt-dim transition-transform ${isOpen ? "rotate-180" : ""}`}
-                  />
-                </div>
-              </button>
-              {isOpen && (
-                <div className="mt-5 pt-5 border-t divider space-y-4">
-                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                    <div className="lg:col-span-2">
-                      <p className="text-sm">
-                        <strong className="neon-lime">Objetivo:</strong> {step.goal}
-                      </p>
-                      <div className="flex flex-wrap gap-1.5 mt-3">
-                        {step.topics.map((topic) => (
-                          <span key={topic} className="chip-tag">
-                            {topic}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="rounded-xl glass p-3 text-sm">
-                      <p className="text-xs uppercase tracking-wider txt-faint">
-                        Resultado esperado
-                      </p>
-                      <p className="mt-1 txt-dim">
-                        Ao terminar, você terá uma parte funcional do projeto Firjan pronta para a
-                        próxima etapa.
-                      </p>
-                    </div>
-                  </div>
-                  {step.code && (
-                    <div className="relative">
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="text-xs txt-faint">Código para estudar</span>
-                        <button
-                          type="button"
-                          className="btn-ghost text-xs"
-                          onClick={() => copiar(`${step.id}-code`, step.code || "")}
-                        >
-                          {copiado === `${step.id}-code` ? (
-                            <Check className="h-3.5 w-3.5 neon-lime" />
-                          ) : (
-                            <Clipboard className="h-3.5 w-3.5" />
-                          )}{" "}
-                          {copiado === `${step.id}-code` ? "Copiado" : "Copiar"}
-                        </button>
-                      </div>
-                      <pre className="rounded-xl bg-black/30 border border-white/10 p-4 overflow-x-auto text-xs leading-5 txt-dim">
-                        <code>{step.code}</code>
-                      </pre>
-                    </div>
-                  )}
-                  {step.command && (
-                    <div className="relative">
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="text-xs txt-faint">Execute ou acesse</span>
-                        <button
-                          type="button"
-                          className="btn-ghost text-xs"
-                          onClick={() => copiar(`${step.id}-command`, step.command || "")}
-                        >
-                          {copiado === `${step.id}-command` ? (
-                            <Check className="h-3.5 w-3.5 neon-lime" />
-                          ) : (
-                            <Clipboard className="h-3.5 w-3.5" />
-                          )}{" "}
-                          {copiado === `${step.id}-command` ? "Copiado" : "Copiar"}
-                        </button>
-                      </div>
-                      <pre className="rounded-xl bg-black/30 border border-white/10 p-4 overflow-x-auto text-xs leading-5 txt-dim">
-                        <code>{step.command}</code>
-                      </pre>
-                    </div>
-                  )}
-                  <div className="rounded-xl glass p-4">
-                    <p className="text-sm font-semibold mb-3">Checklist da etapa</p>
-                    <div className="space-y-2">
-                      {step.checklist.map((item) => (
-                        <label
-                          key={item}
-                          className="flex items-start gap-2 text-sm txt-dim cursor-pointer"
-                        >
-                          <input
-                            type="checkbox"
-                            className="mt-1 accent-cyan-400"
-                            checked={Boolean(itensMarcados[step.id]?.includes(item))}
-                            onChange={() => alternarChecklist(step.id, item)}
-                            aria-label={item}
-                          />
-                          <span>{item}</span>
-                        </label>
-                      ))}
-                    </div>
-                    <button
-                      type="button"
-                      className={`mt-4 ${done ? "btn-secondary" : "btn-primary"} text-sm`}
-                      onClick={() => alternarConclusao(step.id)}
-                    >
-                      {done ? (
-                        <>
-                          <CheckCircle2 className="h-4 w-4" /> Reabrir etapa
-                        </>
-                      ) : (
-                        <>
-                          <Check className="h-4 w-4" /> Marcar etapa como concluída
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </div>
-              )}
-            </article>
-          );
-        })}
-      </section>
-    </div>
-  );
+  useEffect(() => { localStorage.setItem(STORAGE_KEY, JSON.stringify(concluidas)); }, [concluidas]);
+  useEffect(() => { localStorage.setItem(`${STORAGE_KEY}-checklist`, JSON.stringify(itens)); }, [itens]);
+  const progresso = useMemo(() => Math.round(concluidas.length / STEPS.length * 100), [concluidas]);
+  const alternar = (id: string) => setConcluidas((old) => old.includes(id) ? old.filter((x) => x !== id) : [...old, id]);
+  const marcarItem = (id: string, item: string) => setItens((old) => { const list = old[id] || []; return { ...old, [id]: list.includes(item) ? list.filter((x) => x !== item) : [...list, item] }; });
+  const copiar = async (id: string, text: string) => { try { await navigator.clipboard.writeText(text); setCopiado(id); window.setTimeout(() => setCopiado(null), 1400); } catch {} };
+  return <div className="space-y-5"><section className="card card-glow"><div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5"><div><span className="hero-eyebrow"><Sparkles className="h-3.5 w-3.5" /> LABORATÓRIO GUIADO · INTELLIJ IDEA</span><h2 className="text-2xl md:text-3xl font-bold title-glow mt-2">Spring Boot API: do projeto vazio ao CRUD</h2><p className="text-sm txt-dim mt-2 max-w-3xl">Siga o mesmo fluxo visual do projeto anexado, mas crie tudo dentro da IntelliJ IDEA. Sem abrir o Initializr no navegador: a própria IDE gera o projeto, sincroniza o Maven e executa a API.</p></div><div className="min-w-[230px] rounded-2xl glass p-4"><div className="flex justify-between text-sm mb-2"><span className="txt-dim">Progresso</span><strong className="neon-lime">{progresso}%</strong></div><div className="h-2 rounded-full bg-white/10 overflow-hidden"><div className="h-full bg-gradient-to-r from-cyan-400 to-lime-300 transition-all" style={{ width: `${progresso}%` }} /></div><p className="text-xs txt-faint mt-2">{concluidas.length}/{STEPS.length} etapas</p></div></div><div className="flex flex-wrap gap-2 mt-5"><a href="/labs/springbootapi-main-intellij.zip" download className="btn-primary text-sm"><FolderOpen className="h-4 w-4" /> Baixar projeto anexado</a><a href="/labs/springbootapi/index.html" target="_blank" rel="noreferrer" className="btn-secondary text-sm"><Play className="h-4 w-4" /> Executar laboratório</a><span className="chip-info"><Code2 className="h-3.5 w-3.5 neon" /> Java 17</span><span className="chip-info"><Database className="h-3.5 w-3.5 neon-lime" /> JPA + PostgreSQL</span><span className="chip-info"><Terminal className="h-3.5 w-3.5 neon-violet" /> HTTP Client</span></div></section><RunningAttachedProject />{STEPS.map((step, index) => { const Icon = step.icon; const open = aberta === step.id; const done = concluidas.includes(step.id); return <article key={step.id} className={`card transition-colors ${open ? 'border-cyan-300/40' : 'border-white/10'}`}><button type="button" className="w-full text-left" onClick={() => setAberta(open ? '' : step.id)} aria-expanded={open}><div className="flex items-start gap-3"><div className={`rounded-xl glass p-3 shrink-0 ${done ? 'neon-lime' : 'neon'}`}>{done ? <CheckCircle2 className="h-5 w-5" /> : <Icon className="h-5 w-5" />}</div><div className="min-w-0 flex-1"><span className="text-xs txt-faint">ETAPA {String(index + 1).padStart(2, '0')} {done && '· CONCLUÍDA'}</span><h3 className="font-semibold mt-1">{step.title}</h3><p className="text-sm txt-dim mt-1">{step.summary}</p></div><ChevronDown className={`h-5 w-5 txt-dim transition-transform ${open ? 'rotate-180' : ''}`} /></div></button>{open && <div className="mt-5 pt-5 border-t divider space-y-4"><div className="grid grid-cols-1 lg:grid-cols-3 gap-4"><div className="lg:col-span-2"><p className="text-sm"><strong className="neon-lime">Objetivo:</strong> {step.goal}</p><div className="flex flex-wrap gap-1.5 mt-3">{step.topics.map((topic) => <span key={topic} className="chip-tag">{topic}</span>)}</div></div>{step.intellij && <ol className="rounded-xl glass p-3 text-sm space-y-2 list-decimal list-inside">{step.intellij.map((item) => <li key={item} className="txt-dim">{item}</li>)}</ol>}</div>{step.code && <div><div className="flex justify-between items-center mb-1"><span className="text-xs txt-faint">Código de referência</span><button className="btn-ghost text-xs" onClick={() => copiar(`${step.id}-code`, step.code || '')}>{copiado === `${step.id}-code` ? <Check className="h-3.5 w-3.5 neon-lime" /> : <Clipboard className="h-3.5 w-3.5" />} Copiar</button></div><pre className="rounded-xl bg-black/30 border border-white/10 p-4 overflow-x-auto text-xs leading-5 txt-dim"><code>{step.code}</code></pre></div>}{step.command && <div><div className="flex justify-between items-center mb-1"><span className="text-xs txt-faint">Comando ou referência</span><button className="btn-ghost text-xs" onClick={() => copiar(`${step.id}-command`, step.command || '')}>{copiado === `${step.id}-command` ? <Check className="h-3.5 w-3.5 neon-lime" /> : <Clipboard className="h-3.5 w-3.5" />} Copiar</button></div><pre className="rounded-xl bg-black/30 border border-white/10 p-4 overflow-x-auto text-xs leading-5 txt-dim"><code>{step.command}</code></pre></div>}<div className="rounded-xl glass p-4"><p className="text-sm font-semibold mb-3">Checklist desta etapa</p><div className="space-y-2">{step.checklist.map((item) => <label key={item} className="flex items-start gap-2 text-sm txt-dim cursor-pointer"><input type="checkbox" className="mt-1 accent-cyan-400" checked={Boolean(itens[step.id]?.includes(item))} onChange={() => marcarItem(step.id, item)} /><span>{item}</span></label>)}</div><button type="button" className={`mt-4 ${done ? 'btn-secondary' : 'btn-primary'} text-sm`} onClick={() => alternar(step.id)}>{done ? <><CheckCircle2 className="h-4 w-4" /> Reabrir etapa</> : <><Check className="h-4 w-4" /> Concluir etapa</>}</button></div></div>}</article>; })}<RequestLab /><Quiz /></div>;
 };
 
 export default SpringBootTrail;

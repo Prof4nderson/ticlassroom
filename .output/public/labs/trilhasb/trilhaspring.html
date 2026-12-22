@@ -1,0 +1,206 @@
+
+<!DOCTYPE html><html lang="pt-BR" data-theme="cyberpunk"><head>  <meta charset="UTF-8">  <meta name="viewport" content="width=device-width, initial-scale=1.0">  <title>DEVOPS // LABS - Arquitetura FullStack & Spring Boot MasterClass</title>  <style>    :root {      --bg-base: #070709;      --card-bg: rgba(18, 18, 24, 0.75);      --card-border: rgba(255, 255, 255, 0.08);      --neon-purple: #a855f7;      --neon-cyan: #38bdf8;      --neon-pink: #ec4899;      --neon-green: #4ade80;      --text-main: #f8fafc;      --text-muted: #a1a1aa;      --glow-effect: 0 0 25px rgba(168, 85, 247, 0.2);    }    [data-theme="holografico"] {      --bg-base: #f0f4f8;      --card-bg: rgba(255, 255, 255, 0.85);      --card-border: rgba(14, 165, 233, 0.25);      --neon-purple: #7c3aed;      --neon-cyan: #0284c7;      --neon-pink: #db2777;      --neon-green: #16a34a;      --text-main: #0f172a;      --text-muted: #475569;      --glow-effect: 0 0 25px rgba(2, 132, 199, 0.2);    }    * {      box-sizing: border-box;      margin: 0;      padding: 0;      font-family: 'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, sans-serif;      transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;    }    body {      min-height: 100vh;      background: var(--bg-base);      background-image:         radial-gradient(circle at 10% 10%, rgba(168, 85, 247, 0.1) 0%, transparent 45%),        radial-gradient(circle at 90% 90%, rgba(56, 189, 248, 0.1) 0%, transparent 45%);      background-attachment: fixed;      color: var(--text-main);      padding: 40px 20px;      display: flex;      justify-content: center;      align-items: flex-start;    }    .container {      width: 100%;      max-width: 1200px;      background: var(--card-bg);      backdrop-filter: blur(25px);      -webkit-backdrop-filter: blur(25px);      border: 1px solid var(--card-border);      border-radius: 28px;      padding: 45px;      box-shadow: 0 35px 70px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);      position: relative;      overflow: hidden;    }    .container::before {      content: '';      position: absolute;      top: 0;      left: 0;      right: 0;      height: 2px;      background: linear-gradient(90deg, transparent, var(--neon-purple), var(--neon-cyan), transparent);    }    header {      text-align: left;      margin-bottom: 35px;      border-bottom: 1px solid var(--card-border);      padding-bottom: 25px;      display: flex;      justify-content: space-between;      align-items: flex-end;      flex-wrap: wrap;      gap: 20px;    }    .brand-top-row {      display: flex;      justify-content: space-between;      align-items: center;      width: 100%;      margin-bottom: 12px;    }    .brand-badge-container {      display: flex;      align-items: center;      gap: 12px;    }    .logo-icon {      width: 32px;      height: 32px;      background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));      border-radius: 8px;      display: flex;      align-items: center;      justify-content: center;      font-weight: 900;      font-size: 0.9rem;      color: #fff;      box-shadow: 0 0 15px rgba(56, 189, 248, 0.4);    }    .brand-tag {      font-size: 0.75rem;      font-weight: 800;      letter-spacing: 2.5px;      color: var(--neon-purple);      text-transform: uppercase;    }    .theme-toggle-btn {      background: rgba(168, 85, 247, 0.15);      border: 1px solid var(--neon-purple);      color: var(--neon-purple);      padding: 8px 16px;      border-radius: 12px;      font-size: 0.8rem;      font-weight: 700;      cursor: pointer;      display: flex;      align-items: center;      gap: 8px;      box-shadow: 0 4px 12px rgba(168, 85, 247, 0.15);    }    .theme-toggle-btn:hover {      transform: translateY(-2px);      box-shadow: 0 6px 20px rgba(168, 85, 247, 0.35);      background: var(--neon-purple);      color: #fff;    }    header h1 {      font-size: 2.4rem;      font-weight: 900;      background: linear-gradient(135deg, var(--text-main) 0%, var(--neon-cyan) 100%);      -webkit-background-clip: text;      -webkit-text-fill-color: transparent;      letter-spacing: -0.5px;    }    header p {      color: var(--text-muted);      font-size: 0.95rem;      letter-spacing: 0.5px;    }    .glass-card {      background: var(--card-bg);      backdrop-filter: blur(15px);      border: 1px solid var(--card-border);      border-radius: 20px;      padding: 26px;      margin-bottom: 24px;      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.3s ease;    }    .glass-card:hover {      transform: translateY(-4px);      border-color: var(--neon-purple);      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25), var(--glow-effect);    }    .label-title {      font-size: 0.85rem;      font-weight: 800;      text-transform: uppercase;      letter-spacing: 2px;      color: var(--neon-cyan);      margin-bottom: 14px;      display: flex;      align-items: center;      justify-content: space-between;    }    .content-body {      color: var(--text-muted);      font-size: 1.02rem;      line-height: 1.7;    }    .content-body b {      color: var(--neon-cyan);    }    .content-body p {      margin-bottom: 12px;    }    .code-block {      background: rgba(5, 5, 8, 0.85);      border: 1px solid var(--card-border);      border-radius: 12px;      padding: 16px 20px;      font-family: 'Fira Code', 'Courier New', monospace;      font-size: 0.92rem;      color: var(--neon-green);      line-height: 1.6;      margin: 12px 0 18px 0;      overflow-x: auto;      box-shadow: inset 0 2px 6px rgba(0,0,0,0.4);    }    [data-theme="holografico"] .code-block {      background: rgba(15, 23, 42, 0.92);      color: var(--neon-purple);    }    .status-badge {      padding: 5px 12px;      border-radius: 20px;      font-size: 0.7rem;      font-weight: 800;      letter-spacing: 1px;      text-transform: uppercase;      background: rgba(56, 189, 248, 0.15);      color: var(--neon-cyan);      border: 1px solid rgba(56, 189, 248, 0.3);    }    .svg-container {      width: 100%;      display: flex;      justify-content: center;      margin: 20px 0;      background: rgba(0, 0, 0, 0.2);      border-radius: 14px;      padding: 15px;      border: 1px dashed var(--card-border);    }    [data-theme="holografico"] .svg-container {      background: rgba(255, 255, 255, 0.5);    }    @media (max-width: 768px) {      .container { padding: 20px; }      header h1 { font-size: 1.8rem; }    }  </style></head><body>  <div class="container">    <header>      <div class="brand-top-row">        <div class="brand-badge-container">          <div class="logo-icon">>_</div>          <span class="brand-tag">DEV // LABS - Arquitetura MasterClass AppBasico</span>        </div>        <button class="theme-toggle-btn" id="themeToggleBtn">          <span>⚡ Alternar Modo</span>        </button>      </div>      <div>        <h1>Trilha Didática Completa: Arquitetura, Spring Boot, React & Serialização JSON</h1>        <p>Um guia aprofundado, visual e interativo para dominar a comunicação FullStack moderna e o ecossistema corporativo.</p>      </div>    </header>
+
+    <!-- Módulo 1: Visão Geral da Arquitetura FullStack e Portas -->
+    <div class="glass-card">
+      <div class="label-title">
+        <span>Módulo 1: Arquitetura Geral, Portas e Comunicação HTTP</span>
+        <span class="status-badge">Visão Sistêmica</span>
+      </div>
+      <div class="content-body">
+        <p>Para construir aplicações web modernas e escaláveis, separamos rigorosamente o sistema em <b>Camadas Independentes</b> que trocam informações por meio do protocolo HTTP. No projeto <code>appbasico</code>, essa divisão é estruturada entre o Front-end (Interface visual com React e Vite), o Back-end (Regra de negócio em Spring Boot) e o Banco de Dados relacional (PostgreSQL).</p>
+        
+        <div class="svg-container">
+          <svg viewBox="0 0 900 280" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+            <rect width="900" height="280" rx="16" fill="rgba(15, 23, 42, 0.4)" stroke="rgba(168, 85, 247, 0.2)" stroke-width="2"/>
+            
+            <g transform="translate(40, 40)">
+              <rect width="220" height="200" rx="12" fill="rgba(56, 189, 248, 0.1)" stroke="#38bdf8" stroke-width="2"/>
+              <text x="110" y="35" text-anchor="middle" fill="#38bdf8" font-weight="bold" font-size="16">FRONT-END (React)</text>
+              <text x="110" y="65" text-anchor="middle" fill="#a1a1aa" font-size="13">Porta: 5173 (Vite)</text>
+              <circle cx="110" cy="120" r="35" fill="rgba(56, 189, 248, 0.2)" stroke="#38bdf8" stroke-dasharray="4"/>
+              <text x="110" y="125" text-anchor="middle" fill="#f8fafc" font-size="12">Interface / UI</text>
+            </g>
+
+            <g transform="translate(280, 120)">
+              <line x1="0" y1="20" x2="60" y2="20" stroke="#a855f7" stroke-width="3" stroke-dasharray="6"/>
+              <polygon points="60,15 75,20 60,25" fill="#a855f7"/>
+              <text x="37" y="5" text-anchor="middle" fill="#a855f7" font-size="11" font-weight="bold">HTTP / JSON</text>
+            </g>
+
+            <g transform="translate(370, 40)">
+              <rect width="220" height="200" rx="12" fill="rgba(168, 85, 247, 0.1)" stroke="#a855f7" stroke-width="2"/>
+              <text x="110" y="35" text-anchor="middle" fill="#a855f7" font-weight="bold" font-size="16">BACK-END (Spring)</text>
+              <text x="110" y="65" text-anchor="middle" fill="#a1a1aa" font-size="13">Porta: 8080 (Tomcat)</text>
+              <circle cx="110" cy="120" r="35" fill="rgba(168, 85, 247, 0.2)" stroke="#a855f7"/>
+              <text x="110" y="125" text-anchor="middle" fill="#f8fafc" font-size="12">API REST / JWT</text>
+            </g>
+
+            <g transform="translate(610, 120)">
+              <line x1="0" y1="20" x2="60" y2="20" stroke="#4ade80" stroke-width="3"/>
+              <polygon points="60,15 75,20 60,25" fill="#4ade80"/>
+              <text x="37" y="5" text-anchor="middle" fill="#4ade80" font-size="11" font-weight="bold">JDBC / JPA</text>
+            </g>
+
+            <g transform="translate(700, 40)">
+              <rect width="160" height="200" rx="12" fill="rgba(74, 222, 128, 0.1)" stroke="#4ade80" stroke-width="2"/>
+              <text x="80" y="35" text-anchor="middle" fill="#4ade80" font-weight="bold" font-size="15">DATABASE</text>
+              <text x="80" y="65" text-anchor="middle" fill="#a1a1aa" font-size="12">PostgreSQL</text>
+              <path d="M 50 110 C 50 95, 110 95, 110 110 C 110 125, 50 125, 50 140 C 50 155, 110 155, 110 140" fill="none" stroke="#4ade80" stroke-width="3"/>
+              <text x="80" y="180" text-anchor="middle" fill="#f8fafc" font-size="11">Porta: 5432</text>
+            </g>
+          </svg>
+        </div>
+
+        <p><b>O Papel Crítico das Portas de Rede:</b></p>
+        <p>• <b>Porta 5173:</b> Utilizada pelo <b>Vite / React</b> no Front-end. É o ambiente de desenvolvimento dinâmico que renderiza os componentes visuais para o usuário final.</p>
+        <p>• <b>Porta 8080:</b> Utilizada pelo servidor embutido <b>Apache Tomcat</b> no <b>Spring Boot</b>. É o endereço padrão onde a API aguarda as requisições web.</p>
+        <p>• <b>Porta 5432:</b> Porta oficial de comunicação com o <b>PostgreSQL</b>, garantindo a persistência estruturada das informações.</p>
+      </div>
+    </div>
+
+    <!-- Módulo 2: O Mecanismo Mágico - Como Objetos Java viram JSON e Vice-Versa -->
+    <div class="glass-card">
+      <div class="label-title">
+        <span>Módulo 2: A Conversão Profunda entre Objetos Java e JSON (Jackson)</span>
+        <span class="status-badge">Serialização & Desserialização</span>
+      </div>
+      <div class="content-body">
+        <p>No desenvolvimento FullStack, linguagens diferentes conversam através de um formato universal de texto leve: o <b>JSON (JavaScript Object Notation)</b>. No entanto, o Java manipula dados em formato de <b>Objetos Orientados a Objetos</b> (instâncias de classes como <code>Aluno</code>), enquanto a rede trafega apenas strings brutas.</p>
+        
+        <p>É aqui que entra o <b>Jackson</b> (biblioteca padrão embutida no Spring Boot). Ele realiza duas operações fundamentais automaticamente:</p>
+        
+        <p><b>1. Serialização (Objeto Java ➔ JSON):</b></p>
+        <p>Quando o cliente faz uma requisição GET para listar alunos, o Spring Boot busca os dados no banco e os transforma em instâncias da classe <code>Aluno.java</code>. O Jackson lê os atributos dessa classe utilizando os métodos <i>Getters</i> (ex: <code>getNome()</code>, <code>getId()</code>) e constrói uma representação em texto JSON estruturada para ser enviada pela rede HTTP.</p>
+        
+        <p><b>2. Desserialização (JSON ➔ Objeto Java):</b></p>
+        <p>Когда o usuário preenche um formulário no React e clica em salvar, a interface envia um pacote JSON bruto via POST (ex: <code>{"nome": "Davi", "email": "davi@email.com"}</code>). O Spring Boot intercepta esse texto, e o Jackson utiliza os métodos <i>Setters</i> ou o construtor padrão da classe Java para instanciar um objeto real em memória, populando seus atributos com os valores recebidos.</p>
+        
+        <p><b>Exemplo Prático da Conversão:</b></p>
+        <div class="code-block">// 1. Objeto Java em Memória (Classe Aluno)<br>public class Aluno {<br>    private Long id = 1L;<br>    private String nome = "Ana Souza";<br>    // Getters e Setters gerenciam o acesso encapsulado<br>}<br><br>// 2. O mesmo dado convertido pelo Jackson em Texto JSON na Rede:<br>{<br>  "id": 1,<br>  "nome": "Ana Souza"<br>}</div>
+      </div>
+    </div>
+
+    <!-- Módulo 3: Estrutura de Pastas do Spring Boot -->
+    <div class="glass-card">
+      <div class="label-title">
+        <span>Módulo 3: Anatomia e Organização de Pastas do Spring Boot</span>
+        <span class="status-badge">Clean Architecture</span>
+      </div>
+      <div class="content-body">
+        <p>No diretório <code>appbasico-main/src/main/java/com/exemplo/appbasico/</code>, o código-fonte segue uma divisão estrita de pacotes para isolar responsabilidades e manter o software sustentável:</p>
+        
+        <div class="code-block">com/exemplo/appbasico/<br>├── AppbasicoApplication.java       <-- Ponto de inicialização do Spring Boot<br>├── config/                         <-- Configurações de Segurança e Filtros JWT<br>│   ├── JwtAuthenticationFilter.java<br>│   ├── JwtConfig.java<br>│   └── SecurityConfig.java<br>├── controller/                     <-- Endpoints REST (Porta de entrada HTTP)<br>│   └── AlunoController.java<br>├── entity/                         <-- Modelos mapeados para o Banco (JPA)<br>│   └── Aluno.java<br>├── repository/                     <-- Comunicação SQL automatizada (Spring Data)<br>│   └── AlunoRepository.java<br>└── service/                        <-- Regras de negócio e validações lógicas<br>    └── AlunoService.java</div>
+        
+        <p><b>Divisão Detalhada de Responsabilidades:</b></p>
+        <p>• <b>Controller:</b> Expõe as rotas da API (ex: <code>@RestController</code> e <code>@GetMapping</code>), recebendo parâmetros e devolvendo as respostas formatadas em JSON.</p>
+        <p>• <b>Service:</b> Concentra as regras de negócio e validações complexas, impedindo que o banco receba dados inconsistentes ou fora dos padrões esperados.</p>
+        <p>• <b>Repository:</b> Estende interfaces do Spring Data JPA, fornecendo métodos prontos como <code>save()</code>, <code>findAll()</code> e <code>deleteById()</code> sem necessidade de escrita manual de SQL.</p>
+        <p>• <b>Entity:</b> Mapeia tabelas relacionais do banco através de anotações como <code>@Entity</code>, conectando propriedades de classe a colunas físicas.</p>
+      </div>
+    </div>
+
+    <!-- Módulo 4: O Coração do Build: pom.xml e o Maven (NOVO ADICIONADO A PEDIDO DOS ALUNOS) -->
+    <div class="glass-card">
+      <div class="label-title">
+        <span>Módulo 4: O Coração do Build - Entendendo o pom.xml e o Maven</span>
+        <span class="status-badge">Gerenciamento de Dependências</span>
+      </div>
+      <div class="content-body">
+        <p>O arquivo <b>pom.xml</b> (Project Object Model) localizado na raiz do projeto backend é o mapa de instruções do <b>Maven</b>. É ele que diz ao Java quais bibliotecas externas baixar, qual versão do compilador utilizar e como empacotar o sistema.</p>
+        
+        <p><b>Anatomia das Principais Seções do pom.xml no Projeto:</b></p>
+        
+        <p><b>1. Parent (A Base do Spring Boot):</b></p>
+        <p>Define o projeto pai do Spring Boot. Isso automatiza a compatibilidade de versões de dezenas de bibliotecas (como Hibernate, Jackson e Tomcat), impedindo conflitos de pacotes.</p>
+        
+        <p><b>2. Dependências Fundamentais (&lt;dependencies&gt;):</b></p>
+        <p>• <code>spring-boot-starter-web</code>: Traz o servidor Tomcat embutido e suporte completo a controladores REST e serialização JSON.</p>
+        <p>• <code>spring-boot-starter-data-jpa</code>: Ativa o ecossistema Hibernate/JPA para gerenciar a persistência no banco sem esforço manual de SQL.</p>
+        <p>• <code>postgresql</code>: O driver JDBC oficial que permite ao Java conversar diretamente com o banco PostgreSQL.</p>
+        <p>• <code>spring-boot-starter-security</code> & <code>jjwt</code>: Fornecem o arcabouço de segurança e a manipulação dos tokens JWT corporativos.</p>
+
+        <p><b>Exemplo Prático de um Trecho do pom.xml:</b></p>
+        <div class="code-block">&lt;dependencies&gt;<br>    &lt;!-- Suporte para Web e API REST --&gt;<br>    &lt;dependency&gt;<br>        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;<br>        &lt;artifactId&gt;spring-boot-starter-web&lt;/artifactId&gt;<br>    &lt;/dependency&gt;<br><br>    &lt;!-- Driver de Conexão com o PostgreSQL --&gt;<br>    &lt;dependency&gt;<br>        &lt;groupId&gt;org.postgresql&lt;/groupId&gt;<br>        &lt;artifactId&gt;postgresql&lt;/artifactId&gt;<br>        &lt;scope&gt;runtime&lt;/scope&gt;<br>    &lt;/dependency&gt;<br>&lt;/dependencies&gt;</div>
+      </div>
+    </div>
+
+    <!-- Módulo 5: Configuração Essencial -->
+    <div class="glass-card">
+      <div class="label-title">
+        <span>Módulo 5: Arquivos de Configuração (application.properties)</span>
+        <span class="status-badge">Database Setup</span>
+      </div>
+      <div class="content-body">
+        <p>Para garantir que a aplicação saiba se conectar ao banco de dados e subir na porta correta, utilizamos o arquivo <code>application.properties</code>:</p>
+        
+        <div class="code-block"># Porta de execução do servidor Tomcat embutido<br>server.port=8080<br><br># URL de conexão JDBC para o banco PostgreSQL local<br>spring.datasource.url=jdbc:postgresql://localhost:5432/appbasico<br>spring.datasource.username=postgres<br>spring.datasource.password=root<br><br># Sincronização automática do Hibernate com as entidades<br>spring.jpa.hibernate.ddl-auto=update<br>spring.jpa.show-sql=true</div>
+      </div>
+    </div>
+
+    <!-- Módulo 6: Segurança com Spring Security e JWT -->
+    <div class="glass-card">
+      <div class="label-title">
+        <span>Módulo 6: Segurança Avançada com Spring Security e Tokens JWT</span>
+        <span class="status-badge">Autenticação & Controle</span>
+      </div>
+      <div class="content-body">
+        <p>O ecossistema adota uma arquitetura sem estado (stateless) baseada em tokens <b>JWT (JSON Web Token)</b>. Quando o usuário se autentica com sucesso, o servidor gera um token criptografado assinado digitalmente.</p>
+        
+        <div class="svg-container">
+          <svg viewBox="0 0 850 180" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+            <rect width="850" height="180" rx="12" fill="rgba(15, 23, 42, 0.4)" stroke="rgba(56, 189, 248, 0.2)" stroke-width="2"/>
+            
+            <g transform="translate(30, 30)">
+              <rect width="180" height="120" rx="8" fill="rgba(56, 189, 248, 0.1)" stroke="#38bdf8"/>
+              <text x="90" y="30" text-anchor="middle" fill="#38bdf8" font-weight="bold" font-size="13">1. Credenciais</text>
+              <text x="90" y="60" text-anchor="middle" fill="#f8fafc" font-size="11">Envio de Login</text>
+              <text x="90" y="80" text-anchor="middle" fill="#f8fafc" font-size="11">e Senha válidos</text>
+            </g>
+
+            <path d="M 220 90 L 280 90" stroke="#a855f7" stroke-width="3"/>
+
+            <g transform="translate(290, 30)">
+              <rect width="180" height="120" rx="8" fill="rgba(168, 85, 247, 0.1)" stroke="#a855f7"/>
+              <text x="90" y="30" text-anchor="middle" fill="#a855f7" font-weight="bold" font-size="13">2. Spring Security</text>
+              <text x="90" y="60" text-anchor="middle" fill="#f8fafc" font-size="11">Valida os dados</text>
+              <text x="90" y="80" text-anchor="middle" fill="#f8fafc" font-size="11">e emite o Token</text>
+            </g>
+
+            <path d="M 480 90 L 540 90" stroke="#4ade80" stroke-width="3"/>
+
+            <g transform="translate(550, 30)">
+              <rect width="260" height="120" rx="8" fill="rgba(74, 222, 128, 0.1)" stroke="#4ade80"/>
+              <text x="130" y="30" text-anchor="middle" fill="#4ade80" font-weight="bold" font-size="13">3. Rotas Protegidas</text>
+              <text x="130" y="60" text-anchor="middle" fill="#f8fafc" font-size="11">Cliente injeta no Header:</text>
+              <text x="130" y="85" text-anchor="middle" fill="#4ade80" font-size="10" font-family="monospace">Authorization: Bearer [TOKEN]</text>
+            </g>
+          </svg>
+        </div>
+
+        <p>• <b>JwtAuthenticationFilter.java:</b> Intercepta preventivamente cada requisição HTTP recebida, validando a assinatura do token antes de liberar o acesso aos endpoints sensíveis.</p>
+      </div>
+    </div>
+
+    <!-- Módulo 7: Execução Prática -->
+    <div class="glass-card">
+      <div class="label-title">
+        <span>Módulo 7: Guia Prático de Execução e Validação</span>
+        <span class="status-badge">Hands-On Environment</span>
+      </div>
+      <div class="content-body">
+        <p>Para colocar a aplicação completa em funcionamento integrado no laboratório:</p>
+        
+        <p><b>Passo 1: Clonar e Preparar o Repositório</b></p>
+        <div class="code-block">git clone https://github.com/Prof4nderson/appbasico.git<br>cd appbasico</div>
+
+        <p><b>Passo 2: Executar o Back-end</b></p>
+        <p>Abra o projeto no IntelliJ IDEA, aguarde o Maven baixar todas as dependências declaradas no <code>pom.xml</code> e execute a classe <code>AppbasicoApplication.java</code> para subir o servidor na porta <code>8080</code>.</p>
+
+        <p><b>Passo 3: Executar o Front-end</b></p>
+        <p>Navegue até a pasta de interface, instancie as dependências e inicie o ambiente interativo na porta <code>5173</code>:</p>
+        <div class="code-block">npm install<br>npm run dev</div>
+      </div>
+    </div>
+
+  </div>  <script>    const themeToggleBtn = document.getElementById('themeToggleBtn');    const htmlRoot = document.documentElement;    themeToggleBtn.addEventListener('click', () => {      const currentTheme = htmlRoot.getAttribute('data-theme');      if (currentTheme === 'cyberpunk') {        htmlRoot.setAttribute('data-theme', 'holografico');        themeToggleBtn.querySelector('span').textContent = '🌞 Modo Holográfico';      } else {        htmlRoot.setAttribute('data-theme', 'cyberpunk');        themeToggleBtn.querySelector('span').textContent = '⚡ Modo Cyberpunk';      }    });  </script></body></html>
