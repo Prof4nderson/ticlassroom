@@ -51,6 +51,10 @@ import {
   CalendarDays,
   ListChecks,
   UserRound,
+  Bell,
+  ChevronRight,
+  ArrowUpRight,
+  Sparkles,
 } from 'lucide-react';
 
 type Page = 'dashboard' | 'planner' | 'tarefas' | 'cursos' | 'alunos' | 'downloads' | 'myfiles' | 'artigos' | 'atividades' | 'grupos' | 'admin' | 'diario' | 'profile' | 'aula';
@@ -190,11 +194,20 @@ const DashboardView: React.FC = () => {
     );
   }
 
+  const pageLabels: Record<Page, string> = {
+    dashboard: 'Visão geral',
+    planner: user.tipo === 'ALUNO' ? 'Calendário de aulas' : 'Planner de aulas',
+    tarefas: 'Minhas tarefas', cursos: 'Cursos', alunos: 'Alunos', downloads: 'Downloads',
+    myfiles: 'Meus arquivos', artigos: 'Blog', atividades: 'Atividades', grupos: 'Atividades em grupo',
+    admin: 'Administração', diario: user.tipo === 'ALUNO' ? 'Meu boletim' : 'Diário de classe',
+    profile: 'Meus Dados', aula: 'Aula',
+  };
+
   // 4. Interface Principal
   return (
-    <div className="min-h-screen flex flex-col md:flex-row">
+    <div className="app-shell min-h-screen flex flex-col md:flex-row">
       {/* 📱 BARRA SUPERIOR MOBILE */}
-      <div className="md:hidden flex items-center justify-between p-4 glass-bar border-b divider z-50">
+      <div className="mobile-topbar md:hidden flex items-center justify-between p-4 glass-bar border-b divider z-50">
         <div className="flex items-center gap-2">
           <Terminal className="w-6 h-6 neon" />
           <span className="font-bold title-glow">TI Classroom</span>
@@ -215,12 +228,16 @@ const DashboardView: React.FC = () => {
         `}
       >
         <div>
-          <div className="hidden md:flex p-4 border-b divider items-center gap-2">
-            <Terminal className="w-6 h-6 neon" />
-            <span className="font-bold title-glow">TI Classroom</span>
+          <div className="hidden md:flex sidebar-brand p-5 border-b divider items-center gap-3">
+            <div className="brand-mark"><Terminal className="w-5 h-5" /></div>
+            <div>
+              <span className="font-bold title-glow block">TI Classroom</span>
+              <span className="brand-kicker">learning platform</span>
+            </div>
           </div>
 
-          <nav className="p-3 space-y-1.5 mt-14 md:mt-0">
+          <nav className="p-3 space-y-1.5 mt-14 md:mt-0 sidebar-nav">
+            <p className="sidebar-section-label">Workspace</p>
             <button
               onClick={() => { setCurrentPage('dashboard'); setIsMobileMenuOpen(false); }}
               className={`nav-item w-full ${currentPage === 'dashboard' ? 'nav-item-active' : ''}`}
@@ -364,7 +381,19 @@ const DashboardView: React.FC = () => {
 
       {/* 📄 CONTEÚDO PRINCIPAL */}
       <div className="flex-1 overflow-x-hidden min-w-0">
-        <header className="p-4 md:p-6 border-b divider glass-bar">
+        <header className="topbar p-4 md:px-8 md:py-5 border-b divider glass-bar">
+          <div className="topbar-row">
+            <div className="breadcrumb text-xs md:text-sm txt-dim">
+              <span>Workspace</span><ChevronRight className="h-3.5 w-3.5" /><strong>{pageLabels[currentPage]}</strong>
+            </div>
+            <div className="topbar-actions">
+              <button className="icon-btn notification-btn" aria-label="Notificações"><Bell className="h-4 w-4" /><span /></button>
+              <div className="topbar-profile">
+                <div className="profile-avatar">{user.nome?.slice(0, 1).toUpperCase()}</div>
+                <div className="hidden sm:block"><strong>{user.nome}</strong><span>{user.tipo}</span></div>
+              </div>
+            </div>
+          </div>
           <div className="flex flex-wrap items-center gap-2 mb-3">
             <span className="chip-info">
               <Building2 className="h-3.5 w-3.5 neon" />
@@ -484,6 +513,15 @@ const DashboardView: React.FC = () => {
 
           {currentPage === 'dashboard' && (
             <div className="space-y-6">
+              <section className="dashboard-hero">
+                <div className="hero-copy">
+                  <span className="hero-eyebrow"><Sparkles className="h-3.5 w-3.5" /> SEU ESPAÇO DE APRENDIZADO</span>
+                  <h2>Olá, {user.nome?.split(' ')[0] || 'estudante'}<br /><span>vamos evoluir hoje?</span></h2>
+                  <p>Acompanhe suas aulas, trilhas e atividades em um só lugar.</p>
+                  <button className="btn-primary" onClick={() => setCurrentPage('planner')}><CalendarDays className="h-4 w-4" /> Ver agenda <ArrowUpRight className="h-4 w-4" /></button>
+                </div>
+                <div className="hero-orbit" aria-hidden="true"><div className="orbit-ring orbit-ring-one" /><div className="orbit-ring orbit-ring-two" /><Terminal className="hero-terminal" /></div>
+              </section>
               <NoticeBoard isProfessor={user.tipo === 'PROFESSOR' || user.tipo === 'ADMIN'} />
 
               <section className="mb-8">
@@ -510,7 +548,7 @@ const DashboardView: React.FC = () => {
                 </div>
               </section>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="stats-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="card flex items-center gap-3">
                   <BookOpen className="w-8 h-8 neon shrink-0" />
                   <div>
