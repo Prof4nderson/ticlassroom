@@ -4,7 +4,9 @@ import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import api from '../services/api';
 
-const ChangePasswordForm: React.FC = () => {
+type ChangePasswordFormProps = { embedded?: boolean };
+
+const ChangePasswordForm: React.FC<ChangePasswordFormProps> = ({ embedded = false }) => {
   const [senhaAtual, setSenhaAtual] = useState('');
   const [novaSenha, setNovaSenha] = useState('');
   const [confirmacao, setConfirmacao] = useState('');
@@ -28,10 +30,9 @@ const ChangePasswordForm: React.FC = () => {
     }
   };
 
-  return (
-    <div className="min-h-screen flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
+  const content = (
+    <div className="w-full max-w-md">
+        <div className="text-center mb-6">
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl glass mb-4">
             <KeyRound className="w-8 h-8 neon" />
           </div>
@@ -56,11 +57,22 @@ const ChangePasswordForm: React.FC = () => {
             {loading ? 'Salvando...' : 'Alterar senha'}
           </button>
         </form>
-        <div className="mt-6 text-center">
+        {!embedded && <div className="mt-6 text-center">
           <Link to="/dashboard" className="text-sm neon hover:opacity-80 transition-opacity inline-flex items-center gap-2"><ArrowLeft className="w-4 h-4" /> Voltar ao dashboard</Link>
-        </div>
-      </div>
+        </div>}
     </div>
+  );
+
+  return embedded ? (
+    <section className="card p-4 sm:p-6">
+      <div className="mb-5">
+        <h2 className="text-xl font-bold title-glow">Trocar senha</h2>
+        <p className="txt-dim mt-1 text-sm">Atualize sua senha sem sair de Meus Dados.</p>
+      </div>
+      {content}
+    </section>
+  ) : (
+    <div className="min-h-screen flex items-center justify-center p-4">{content}</div>
   );
 };
 

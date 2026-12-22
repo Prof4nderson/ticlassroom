@@ -47,7 +47,6 @@ import {
   Target,
   Clock,
   Settings,
-  KeyRound,
   UsersRound,
   BookMarked,
   CalendarDays,
@@ -474,8 +473,12 @@ const DashboardView: React.FC = () => {
 
         <div className="p-4 border-t divider">
           <div className="flex items-center gap-3 mb-3">
-            <div className="w-9 h-9 rounded-xl glass flex items-center justify-center shrink-0">
-              <GraduationCap className="w-4 h-4 neon" />
+            <div className="w-9 h-9 rounded-xl glass flex items-center justify-center shrink-0 overflow-hidden">
+              {user.avatar ? (
+                <img src={user.avatar} alt={`Foto de ${user.nome}`} className="h-full w-full object-cover" />
+              ) : (
+                <span className="font-bold neon">{user.nome?.slice(0, 1).toUpperCase()}</span>
+              )}
             </div>
             <div className="min-w-0">
               <p className="text-sm font-medium truncate">{user.nome}</p>
@@ -485,10 +488,6 @@ const DashboardView: React.FC = () => {
           <button onClick={logout} className="btn-ghost w-full">
             <LogOut className="w-4 h-4" />
             Sair
-          </button>
-          <button onClick={() => navigate("/change-password")} className="btn-ghost w-full">
-            <KeyRound className="w-4 h-4" />
-            Trocar senha
           </button>
         </div>
       </aside>
@@ -516,7 +515,13 @@ const DashboardView: React.FC = () => {
                 <span />
               </button>
               <div className="topbar-profile">
-                <div className="profile-avatar">{user.nome?.slice(0, 1).toUpperCase()}</div>
+                <div className="profile-avatar overflow-hidden">
+                  {user.avatar ? (
+                    <img src={user.avatar} alt={`Foto de ${user.nome}`} className="h-full w-full object-cover" />
+                  ) : (
+                    user.nome?.slice(0, 1).toUpperCase()
+                  )}
+                </div>
                 <div className="hidden sm:block">
                   <strong>{user.nome}</strong>
                   <span>{user.tipo}</span>
@@ -596,7 +601,14 @@ const DashboardView: React.FC = () => {
 
           {currentPage === "myfiles" && <MyFiles />}
 
-          {currentPage === "profile" && <MyProfile />}
+          {currentPage === "profile" && (
+            <div className="space-y-6">
+              <MyProfile />
+              <section className="max-w-4xl">
+                <ChangePasswordForm embedded />
+              </section>
+            </div>
+          )}
 
           {currentPage === "diario" && (
             <Diario isProfessor={user.tipo === "PROFESSOR" || user.tipo === "ADMIN"} />
