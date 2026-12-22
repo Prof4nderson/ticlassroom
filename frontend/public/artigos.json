@@ -1,62 +1,142 @@
 [
   {
-    "id": "art-1",
-    "titulo": "Pipelines CI/CD na prática",
-    "resumo": "Como estruturar build, testes e deploy contínuo com GitHub Actions e GitLab CI sem quebrar a produção.",
-    "categoria": "CI/CD",
+    "id": "java-01",
+    "titulo": "Java do zero: variáveis, tipos e métodos",
+    "resumo": "Entenda como declarar dados, escolher tipos, criar métodos e organizar o primeiro programa Java com segurança.",
+    "categoria": "Java",
     "autor": "Equipe TI Classroom",
     "leitura": "8 min",
-    "tags": ["pipeline", "automação", "testes"],
-    "link": "https://docs.github.com/actions"
+    "tags": ["java", "variáveis", "métodos", "iniciante"],
+    "link": "https://dev.java/learn/"
   },
   {
-    "id": "art-2",
-    "titulo": "Containers do zero ao deploy",
-    "resumo": "Imagens enxutas, multi-stage build, cache de camadas e boas práticas de segurança em Docker.",
-    "categoria": "Containers",
-    "autor": "Equipe TI Classroom",
-    "leitura": "10 min",
-    "tags": ["docker", "imagens", "segurança"],
-    "link": "https://docs.docker.com/build/building/best-practices/"
-  },
-  {
-    "id": "art-3",
-    "titulo": "Observabilidade: logs, métricas e traces",
-    "resumo": "Os três pilares da observabilidade aplicados a uma stack Prometheus + Grafana + OpenTelemetry.",
-    "categoria": "Observabilidade",
+    "id": "java-02",
+    "titulo": "Orientação a objetos sem mistério",
+    "resumo": "Classes, objetos, atributos, encapsulamento, construtores e herança explicados usando um domínio de produtos.",
+    "categoria": "Java",
     "autor": "Equipe TI Classroom",
     "leitura": "12 min",
-    "tags": ["prometheus", "grafana", "otel"],
-    "link": "https://opentelemetry.io/docs/"
+    "tags": ["java", "oop", "classes", "objetos"],
+    "link": "https://dev.java/learn/classes-objects/"
   },
   {
-    "id": "art-4",
-    "titulo": "Infraestrutura como código com Terraform",
-    "resumo": "Estado remoto, módulos reutilizáveis e revisão de plano antes de aplicar mudanças na nuvem.",
-    "categoria": "IaC",
+    "id": "java-03",
+    "titulo": "Collections e tratamento de exceções",
+    "resumo": "Escolha entre List, Set e Map e aprenda a tratar falhas com try/catch sem esconder problemas da aplicação.",
+    "categoria": "Java",
     "autor": "Equipe TI Classroom",
-    "leitura": "9 min",
-    "tags": ["terraform", "cloud", "iac"],
-    "link": "https://developer.hashicorp.com/terraform/docs"
+    "leitura": "10 min",
+    "tags": ["java", "collections", "exceptions", "boas-práticas"],
+    "link": "https://dev.java/learn/api/collections-framework/"
   },
   {
-    "id": "art-5",
-    "titulo": "Kubernetes para quem vem do Docker Compose",
-    "resumo": "Pods, Deployments, Services e Ingress explicados a partir do que você já conhece de compose.",
-    "categoria": "Kubernetes",
+    "id": "spring-01",
+    "titulo": "Spring Boot: o que acontece quando a aplicação inicia",
+    "resumo": "Conheça a classe principal, o contexto Spring, a injeção de dependências e o papel das auto-configurações.",
+    "categoria": "Spring Boot",
+    "autor": "Equipe TI Classroom",
+    "leitura": "11 min",
+    "tags": ["springboot", "spring", "injeção-dependência", "intellij"],
+    "link": "https://docs.spring.io/spring-boot/reference/using/structuring-your-code.html"
+  },
+  {
+    "id": "spring-02",
+    "titulo": "Controller, Service e Repository: separando responsabilidades",
+    "resumo": "Monte uma API organizada dividindo entrada HTTP, regras de negócio e acesso a dados em camadas claras.",
+    "categoria": "Spring Boot",
+    "autor": "Equipe TI Classroom",
+    "leitura": "13 min",
+    "tags": ["springboot", "controller", "service", "repository"],
+    "link": "https://spring.io/guides/gs/rest-service/"
+  },
+  {
+    "id": "spring-03",
+    "titulo": "Validação, DTOs e respostas de erro no Spring Boot",
+    "resumo": "Use DTOs, Bean Validation e ControllerAdvice para receber dados confiáveis e devolver mensagens úteis ao cliente.",
+    "categoria": "Spring Boot",
     "autor": "Equipe TI Classroom",
     "leitura": "14 min",
-    "tags": ["k8s", "deploy", "escala"],
-    "link": "https://kubernetes.io/docs/concepts/"
+    "tags": ["springboot", "dto", "validation", "http-status"],
+    "link": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-validation.html"
   },
   {
-    "id": "art-6",
-    "titulo": "DevSecOps: segurança no pipeline",
-    "resumo": "SAST, SCA e varredura de imagens integrados ao fluxo de entrega sem travar o time.",
-    "categoria": "Segurança",
+    "id": "postgres-01",
+    "titulo": "PostgreSQL: bancos, tabelas e relacionamentos",
+    "resumo": "Crie um banco de produtos, escolha chaves e modele relacionamentos sem duplicar informações.",
+    "categoria": "PostgreSQL",
     "autor": "Equipe TI Classroom",
-    "leitura": "7 min",
-    "tags": ["segurança", "scan", "compliance"],
-    "link": "https://owasp.org/www-project-devsecops-guideline/"
+    "leitura": "10 min",
+    "tags": ["postgresql", "modelagem", "tabelas", "relacionamentos"],
+    "link": "https://www.postgresql.org/docs/current/tutorial-table.html"
+  },
+  {
+    "id": "postgres-02",
+    "titulo": "Transações e integridade dos dados",
+    "resumo": "Entenda commit, rollback, constraints e por que uma operação incompleta não deve deixar o banco inconsistente.",
+    "categoria": "PostgreSQL",
+    "autor": "Equipe TI Classroom",
+    "leitura": "9 min",
+    "tags": ["postgresql", "transações", "integridade", "banco-de-dados"],
+    "link": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+  },
+  {
+    "id": "sql-01",
+    "titulo": "SQL essencial: SELECT, WHERE, ORDER BY e LIMIT",
+    "resumo": "Aprenda a consultar registros com clareza, filtrar resultados e montar consultas úteis para uma API.",
+    "categoria": "SQL",
+    "autor": "Equipe TI Classroom",
+    "leitura": "8 min",
+    "tags": ["sql", "select", "filtros", "consultas"],
+    "link": "https://www.postgresql.org/docs/current/tutorial-select.html"
+  },
+  {
+    "id": "sql-02",
+    "titulo": "JOINs, GROUP BY e agregações na prática",
+    "resumo": "Relacione tabelas e gere contagens, somas e médias para transformar dados brutos em informação.",
+    "categoria": "SQL",
+    "autor": "Equipe TI Classroom",
+    "leitura": "12 min",
+    "tags": ["sql", "joins", "group-by", "relatórios"],
+    "link": "https://www.postgresql.org/docs/current/tutorial-join.html"
+  },
+  {
+    "id": "api-01",
+    "titulo": "Fundamentos de API: HTTP, REST e JSON",
+    "resumo": "Veja como cliente e servidor conversam, qual é o papel dos endpoints e como representar recursos em JSON.",
+    "categoria": "Fundamentos de API",
+    "autor": "Equipe TI Classroom",
+    "leitura": "10 min",
+    "tags": ["api", "http", "rest", "json"],
+    "link": "https://developer.mozilla.org/pt-BR/docs/Web/HTTP/Overview"
+  },
+  {
+    "id": "api-02",
+    "titulo": "Métodos e status HTTP que todo backend usa",
+    "resumo": "Diferencie GET, POST, PUT e DELETE e escolha respostas como 200, 201, 400, 404 e 500.",
+    "categoria": "Fundamentos de API",
+    "autor": "Equipe TI Classroom",
+    "leitura": "9 min",
+    "tags": ["api", "http", "status-code", "crud"],
+    "link": "https://developer.mozilla.org/pt-BR/docs/Web/HTTP/Reference/Status"
+  },
+  {
+    "id": "backend-01",
+    "titulo": "Fundamentos de backend: da requisição ao banco",
+    "resumo": "Acompanhe o caminho completo de uma requisição por roteamento, regra de negócio, persistência e resposta.",
+    "categoria": "Fundamentos de Backend",
+    "autor": "Equipe TI Classroom",
+    "leitura": "12 min",
+    "tags": ["backend", "arquitetura", "persistência", "fluxo"],
+    "link": "https://developer.mozilla.org/pt-BR/docs/Learn/Server-side/First_steps"
+  },
+  {
+    "id": "backend-02",
+    "titulo": "Como pensar em segurança, logs e testes",
+    "resumo": "Uma visão inicial sobre autenticação, senhas, logs úteis e testes que protegem o comportamento do backend.",
+    "categoria": "Fundamentos de Backend",
+    "autor": "Equipe TI Classroom",
+    "leitura": "13 min",
+    "tags": ["backend", "segurança", "logs", "testes"],
+    "link": "https://owasp.org/www-project-top-ten/"
   }
 ]
