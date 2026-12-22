@@ -22,6 +22,7 @@ import NoticeBoard from "./components/NoticeBoard";
 import MyProfile from "./components/MyProfile";
 import Blog from "./components/Blog";
 import TrainerHub from "./components/TrainerHub";
+import SpringBootTrail from "./components/SpringBootTrail";
 import {
   LayoutDashboard,
   Users,
@@ -636,56 +637,7 @@ const DashboardView: React.FC = () => {
 
           {currentPage === "artigos" && <Blog />}
 
-          {currentPage === "conteudos" && (
-            <section className="space-y-5">
-              <div className="card card-glow">
-                <span className="hero-eyebrow">
-                  <BookOpen className="h-3.5 w-3.5" /> TRILHA PARA INICIANTES
-                </span>
-                <h2 className="text-2xl font-bold title-glow mt-2">Spring Boot do zero</h2>
-                <p className="text-sm txt-dim mt-2 max-w-3xl">
-                  Conteúdos curtos e progressivos para entender a estrutura de uma aplicação Spring
-                  Boot, criar APIs REST e chegar ao primeiro endpoint funcional.
-                </p>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {conteudos.map((conteudo, index) => (
-                  <article key={conteudo.id} className="card card-glow flex flex-col gap-4">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        <div className="rounded-xl glass p-3">
-                          <span className="text-lg font-bold neon-lime">
-                            {String(index + 1).padStart(2, "0")}
-                          </span>
-                        </div>
-                        <div>
-                          <h2 className="font-semibold">{conteudo.titulo}</h2>
-                          <p className="text-xs txt-faint mt-1">
-                            {conteudo.nivel} · {conteudo.duracao}
-                          </p>
-                        </div>
-                      </div>
-                      <span className="badge-neon">Aula</span>
-                    </div>
-                    <p className="text-sm txt-dim">{conteudo.descricao}</p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {conteudo.topicos.map((topico) => (
-                        <span key={topico} className="chip-tag">
-                          {topico}
-                        </span>
-                      ))}
-                    </div>
-                    <p className="text-xs txt-faint border-t divider pt-3">
-                      Objetivo: <span className="txt-dim">{conteudo.objetivo}</span>
-                    </p>
-                  </article>
-                ))}
-                {conteudos.length === 0 && (
-                  <p className="card txt-dim">Nenhum conteúdo disponível no momento.</p>
-                )}
-              </div>
-            </section>
-          )}
+          {currentPage === "conteudos" && <SpringBootTrail />}
 
           {currentPage === "dashboard" && (
             <div className="space-y-6">
