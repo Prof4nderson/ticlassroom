@@ -1,0 +1,74 @@
+[
+  {
+    "id": "spring-01",
+    "titulo": "O que é Spring Boot?",
+    "descricao": "Entenda por que o Spring Boot simplifica a criação de aplicações Java e como ele reduz a configuração inicial do projeto.",
+    "nivel": "Iniciante",
+    "duracao": "15 min",
+    "topicos": ["Java", "ecossistema Spring", "produtividade"],
+    "objetivo": "Reconhecer o papel do Spring Boot em uma aplicação moderna."
+  },
+  {
+    "id": "spring-02",
+    "titulo": "Criando o primeiro projeto",
+    "descricao": "Conheça o Spring Initializr, escolha as dependências essenciais e organize a estrutura de um projeto Spring Boot.",
+    "nivel": "Iniciante",
+    "duracao": "20 min",
+    "topicos": ["Spring Initializr", "Maven", "estrutura"],
+    "objetivo": "Gerar e executar um projeto base localmente."
+  },
+  {
+    "id": "spring-03",
+    "titulo": "A classe principal e o contexto",
+    "descricao": "Veja como @SpringBootApplication inicializa a aplicação, ativa a configuração automática e encontra os componentes.",
+    "nivel": "Iniciante",
+    "duracao": "20 min",
+    "topicos": ["@SpringBootApplication", "IoC", "component scan"],
+    "objetivo": "Explicar o ciclo inicial de uma aplicação Spring Boot."
+  },
+  {
+    "id": "spring-04",
+    "titulo": "Primeiro endpoint REST",
+    "descricao": "Crie um controller simples e responda a uma requisição GET usando @RestController e @GetMapping.",
+    "nivel": "Iniciante",
+    "duracao": "25 min",
+    "topicos": ["REST", "@RestController", "GET"],
+    "objetivo": "Publicar uma resposta HTTP funcional."
+  },
+  {
+    "id": "spring-05",
+    "titulo": "Rotas e parâmetros",
+    "descricao": "Aprenda a receber parâmetros de rota e de consulta para tornar os endpoints mais úteis e reutilizáveis.",
+    "nivel": "Iniciante",
+    "duracao": "25 min",
+    "topicos": ["@PathVariable", "@RequestParam", "HTTP"],
+    "objetivo": "Construir endpoints que recebem dados do cliente."
+  },
+  {
+    "id": "spring-06",
+    "titulo": "Separando responsabilidades",
+    "descricao": "Organize controller, service e repository para evitar regras de negócio espalhadas e preparar o projeto para crescer.",
+    "nivel": "Iniciante",
+    "duracao": "30 min",
+    "topicos": ["@Service", "camadas", "boas práticas"],
+    "objetivo": "Identificar o papel de cada camada da aplicação."
+  },
+  {
+    "id": "spring-07",
+    "titulo": "DTOs e validação",
+    "descricao": "Use objetos de entrada e saída e valide dados recebidos pela API com Bean Validation.",
+    "nivel": "Iniciante",
+    "duracao": "30 min",
+    "topicos": ["DTO", "@Valid", "validação"],
+    "objetivo": "Evitar que dados inválidos cheguem às regras de negócio."
+  },
+  {
+    "id": "spring-08",
+    "titulo": "Configuração por ambiente",
+    "descricao": "Conheça application.properties, application.yml e profiles para separar configurações de desenvolvimento e produção.",
+    "nivel": "Iniciante",
+    "duracao": "20 min",
+    "topicos": ["properties", "YAML", "profiles"],
+    "objetivo": "Configurar a aplicação sem alterar o código-fonte."
+  }
+]

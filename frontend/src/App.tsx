@@ -69,7 +69,7 @@ type Page =
   | "downloads"
   | "myfiles"
   | "artigos"
-  | "atividades"
+  | "conteudos"
   | "grupos"
   | "admin"
   | "diario"
@@ -125,14 +125,14 @@ type Artigo = {
   tags: string[];
   link?: string;
 };
-type Atividade = {
+type Conteudo = {
   id: string;
   titulo: string;
   descricao: string;
   nivel: string;
-  pontos: number;
-  prazo: string;
-  entregavel: string;
+  duracao: string;
+  topicos: string[];
+  objetivo: string;
 };
 type Contexto = {
   instituicao?: string;
@@ -165,7 +165,7 @@ const DashboardView: React.FC = () => {
   const [trilhas, setTrilhas] = useState<Trilha[]>([]);
   const [downloads, setDownloads] = useState<DownloadItem[]>([]);
   const [artigos, setArtigos] = useState<Artigo[]>([]);
-  const [atividades, setAtividades] = useState<Atividade[]>([]);
+  const [conteudos, setConteudos] = useState<Conteudo[]>([]);
   const [contexto, setContexto] = useState<Contexto>({});
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [trainerPontuacao, setTrainerPontuacao] = useState(() => {
@@ -200,12 +200,12 @@ const DashboardView: React.FC = () => {
       const downloadsResp = await fetch("/downloads.json");
       if (downloadsResp.ok) setDownloads(await downloadsResp.json());
 
-      const [artigosResp, atividadesResp] = await Promise.all([
+      const [artigosResp, conteudosResp] = await Promise.all([
         fetch("/artigos.json"),
-        fetch("/atividades.json"),
+        fetch("/conteudos.json"),
       ]);
       if (artigosResp.ok) setArtigos(await artigosResp.json());
-      if (atividadesResp.ok) setAtividades(await atividadesResp.json());
+      if (conteudosResp.ok) setConteudos(await conteudosResp.json());
 
       try {
         const ctxResp = await api.get("/api/contexto/meu");
@@ -264,7 +264,7 @@ const DashboardView: React.FC = () => {
     downloads: "Downloads",
     myfiles: "Meus arquivos",
     artigos: "Blog",
-    atividades: "Atividades",
+    conteudos: "Conteúdos",
     grupos: "Atividades em grupo",
     admin: "Administração",
     diario: user.tipo === "ALUNO" ? "Meu boletim" : "Diário de classe",
@@ -379,13 +379,13 @@ const DashboardView: React.FC = () => {
 
             <button
               onClick={() => {
-                setCurrentPage("atividades");
+                setCurrentPage("conteudos");
                 setIsMobileMenuOpen(false);
               }}
-              className={`nav-item w-full ${currentPage === "atividades" ? "nav-item-active" : ""}`}
+              className={`nav-item w-full ${currentPage === "conteudos" ? "nav-item-active" : ""}`}
             >
               <ClipboardList className="w-4 h-4" />
-              Atividades
+              Conteúdos
             </button>
 
             <button
@@ -557,7 +557,7 @@ const DashboardView: React.FC = () => {
               {currentPage === "myfiles" && "Meus arquivos"}
               {currentPage === "profile" && "Meus Dados"}
               {currentPage === "artigos" && "Blog"}
-              {currentPage === "atividades" && "Atividades"}
+              {currentPage === "conteudos" && "Conteúdos"}
               {currentPage === "grupos" && "Atividades em grupo"}
               {currentPage === "admin" && "Administração"}
               {currentPage === "diario" &&
@@ -636,36 +636,54 @@ const DashboardView: React.FC = () => {
 
           {currentPage === "artigos" && <Blog />}
 
-          {currentPage === "atividades" && (
-            <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {atividades.map((atividade) => (
-                <article key={atividade.id} className="card card-glow flex flex-col gap-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <div className="rounded-xl glass p-3">
-                        <ClipboardList className="h-5 w-5 neon-lime" />
+          {currentPage === "conteudos" && (
+            <section className="space-y-5">
+              <div className="card card-glow">
+                <span className="hero-eyebrow">
+                  <BookOpen className="h-3.5 w-3.5" /> TRILHA PARA INICIANTES
+                </span>
+                <h2 className="text-2xl font-bold title-glow mt-2">Spring Boot do zero</h2>
+                <p className="text-sm txt-dim mt-2 max-w-3xl">
+                  Conteúdos curtos e progressivos para entender a estrutura de uma aplicação Spring
+                  Boot, criar APIs REST e chegar ao primeiro endpoint funcional.
+                </p>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {conteudos.map((conteudo, index) => (
+                  <article key={conteudo.id} className="card card-glow flex flex-col gap-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        <div className="rounded-xl glass p-3">
+                          <span className="text-lg font-bold neon-lime">
+                            {String(index + 1).padStart(2, "0")}
+                          </span>
+                        </div>
+                        <div>
+                          <h2 className="font-semibold">{conteudo.titulo}</h2>
+                          <p className="text-xs txt-faint mt-1">
+                            {conteudo.nivel} · {conteudo.duracao}
+                          </p>
+                        </div>
                       </div>
-                      <div>
-                        <h2 className="font-semibold">{atividade.titulo}</h2>
-                        <p className="text-xs txt-faint mt-1">
-                          {atividade.nivel} · {formatarPrazoAtividade(atividade.prazo)}
-                        </p>
-                      </div>
+                      <span className="badge-neon">Aula</span>
                     </div>
-                    <span className="badge-neon flex items-center gap-1">
-                      <Target className="h-3 w-3" />
-                      {atividade.pontos} pts
-                    </span>
-                  </div>
-                  <p className="text-sm txt-dim">{atividade.descricao}</p>
-                  <p className="text-xs txt-faint border-t divider pt-3">
-                    Entregável: <span className="txt-dim">{atividade.entregavel}</span>
-                  </p>
-                </article>
-              ))}
-              {atividades.length === 0 && (
-                <p className="card txt-dim">Nenhuma atividade cadastrada.</p>
-              )}
+                    <p className="text-sm txt-dim">{conteudo.descricao}</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {conteudo.topicos.map((topico) => (
+                        <span key={topico} className="chip-tag">
+                          {topico}
+                        </span>
+                      ))}
+                    </div>
+                    <p className="text-xs txt-faint border-t divider pt-3">
+                      Objetivo: <span className="txt-dim">{conteudo.objetivo}</span>
+                    </p>
+                  </article>
+                ))}
+                {conteudos.length === 0 && (
+                  <p className="card txt-dim">Nenhum conteúdo disponível no momento.</p>
+                )}
+              </div>
             </section>
           )}
 
@@ -682,7 +700,7 @@ const DashboardView: React.FC = () => {
                       <br />
                       <span>vamos evoluir hoje?</span>
                     </h2>
-                    <p>Acompanhe suas aulas, trilhas e atividades em um só lugar.</p>
+                    <p>Acompanhe suas aulas, conteúdos e trilhas em um só lugar.</p>
                     <div className="hero-actions">
                       <button className="btn-primary" onClick={() => setCurrentPage("planner")}>
                         <CalendarDays className="h-4 w-4" /> Ver agenda{" "}
@@ -728,8 +746,8 @@ const DashboardView: React.FC = () => {
                         <span>Trilhas</span>
                       </div>
                       <div>
-                        <b>{atividades.length}</b>
-                        <span>Atividades</span>
+                        <b>{conteudos.length}</b>
+                        <span>Conteúdos</span>
                       </div>
                       <div>
                         <b>{trainerPontuacao}</b>
