@@ -43,7 +43,10 @@ public class MensagemService {
         mensagem.setUrlMidia(request.getUrlMidia());
         mensagem.setNomeArquivo(request.getNomeArquivo());
         mensagem.setMimeType(request.getMimeType());
-        mensagem.setSala(request.getSala());
+        String sala = request.getSala() == null || request.getSala().isBlank()
+                ? "ALUNOS"
+                : request.getSala().toUpperCase(Locale.ROOT);
+        mensagem.setSala("PROFESSORES".equals(sala) ? "PROFESSORES" : "ALUNOS");
         if (request.getReplyToId() != null) {
             Mensagem origem = mensagemRepository.findById(request.getReplyToId())
                     .orElseThrow(() -> new RuntimeException("Mensagem de origem não encontrada"));
@@ -79,7 +82,11 @@ public class MensagemService {
     public List<MensagemResponse> listarRespostasDaAula(Long aulaId, String sala) {
         String escopo = sala == null || sala.isBlank() ? "ALUNOS" : sala.toUpperCase(Locale.ROOT);
         List<Mensagem> mensagens = mensagemRepository.findByAulaIdOrderByCriadoEmAsc(aulaId).stream()
-                .filter(m -> escopo.equals(m.getSala()))
+                // Registros legados podem não ter sala preenchida; eles pertencem
+                // à sala compartilhada para não desaparecerem do histórico.
+                .filter(m -> escopo.equals(m.getSala() == null || m.getSala().isBlank()
+                        ? "ALUNOS"
+                        : m.getSala().toUpperCase(Locale.ROOT)))
                 .toList();
         java.util.Map<Long, Mensagem> porId = new java.util.HashMap<>();
         mensagens.forEach(m -> porId.put(m.getId(), m));
