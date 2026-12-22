@@ -21,6 +21,7 @@ import MyTasks from './components/MyTasks';
 import NoticeBoard from './components/NoticeBoard';
 import MyProfile from './components/MyProfile';
 import Blog from './components/Blog';
+import TrainerHub from './components/TrainerHub';
 import {
   LayoutDashboard,
   Users,
@@ -59,7 +60,7 @@ import {
   Zap as ZapIcon,
 } from 'lucide-react';
 
-type Page = 'dashboard' | 'planner' | 'tarefas' | 'cursos' | 'alunos' | 'downloads' | 'myfiles' | 'artigos' | 'atividades' | 'grupos' | 'admin' | 'diario' | 'profile' | 'aula';
+type Page = 'dashboard' | 'trainer' | 'planner' | 'tarefas' | 'cursos' | 'alunos' | 'downloads' | 'myfiles' | 'artigos' | 'atividades' | 'grupos' | 'admin' | 'diario' | 'profile' | 'aula';
 type DownloadItem = { id: string; titulo: string; descricao: string; tipo: string; tamanho: string; arquivo: string };
 type Trilha = { id: string; titulo: string; descricao: string; nivel: string; duracao: string; itens: string[] };
 type TrilhaPayload = Partial<Trilha> & { conteudoJson?: string | string[] | null };
@@ -197,7 +198,7 @@ const DashboardView: React.FC = () => {
   }
 
   const pageLabels: Record<Page, string> = {
-    dashboard: 'Visão geral',
+    dashboard: 'Visão geral', trainer: 'Trainer',
     planner: user.tipo === 'ALUNO' ? 'Calendário de aulas' : 'Planner de aulas',
     tarefas: 'Minhas tarefas', cursos: 'Cursos', alunos: 'Alunos', downloads: 'Downloads',
     myfiles: 'Meus arquivos', artigos: 'Blog', atividades: 'Atividades', grupos: 'Atividades em grupo',
@@ -246,6 +247,14 @@ const DashboardView: React.FC = () => {
             >
               <LayoutDashboard className="w-4 h-4" />
               Matérias e Aulas
+            </button>
+
+            <button
+              onClick={() => { setCurrentPage('trainer'); setIsMobileMenuOpen(false); }}
+              className={`nav-item w-full ${currentPage === 'trainer' ? 'nav-item-active' : ''}`}
+            >
+              <Sparkles className="w-4 h-4" />
+              Trainer
             </button>
 
             <button
@@ -420,6 +429,7 @@ const DashboardView: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <h1 className="text-xl md:text-2xl font-bold title-glow">
               {currentPage === 'dashboard' && 'Matérias e Aulas'}
+              {currentPage === 'trainer' && 'Trainer'}
               {currentPage === 'planner' && (user.tipo === 'ALUNO' ? 'Calendário de aulas' : 'Planner de aulas')}
               {currentPage === 'tarefas' && 'Minhas tarefas'}
               {currentPage === 'cursos' && 'Cursos'}
@@ -450,6 +460,8 @@ const DashboardView: React.FC = () => {
               onAbrirAula={(id) => iniciarAula(id)}
             />
           )}
+
+          {currentPage === 'trainer' && <TrainerHub />}
 
           {currentPage === 'tarefas' && user.tipo === 'ALUNO' && <MyTasks />}
 
