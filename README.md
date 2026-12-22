@@ -35,6 +35,27 @@ Sistema de gerenciamento de aulas de DevOps com chat coletivo em tempo real, con
 5. **Sistema de Quiz**: Professores podem criar quizzes durante a aula. Os alunos recebem em tempo real e respondem.
 6. **Assistente de IA "Coder"**: Ao digitar `@Coder` no chat seguido de uma pergunta, o sistema envia a pergunta para o modelo LLM local (Ollama) via LangChain4J e exibe a resposta no chat.
 
+7. **Blog persistente**: artigos e postagens são armazenados no PostgreSQL e ficam disponíveis após trocar de navegador ou equipamento. O catálogo inicial de `frontend/public/artigos.json` é importado de forma idempotente pelo backend a partir de `backend/src/main/resources/artigos.json`; artigos existentes do professor não são apagados nem duplicados.
+
+### API do blog
+
+Todos os endpoints abaixo exigem o JWT já usado pela aplicação. `ALUNO` pode consultar o conteúdo publicado; `PROFESSOR` e `ADMIN` podem consultar a visão de gestão (`?todos=true`) e criar, editar ou remover.
+
+```text
+GET    /api/blog/artigos                 artigos publicados
+GET    /api/blog/artigos?todos=true      visão de gestão
+POST   /api/blog/artigos                 criar artigo
+PUT    /api/blog/artigos/{codigo}        editar artigo
+DELETE /api/blog/artigos/{codigo}        remoção lógica (publicado=false)
+GET    /api/blog/postagens               postagens publicadas
+GET    /api/blog/postagens?todos=true    visão de gestão
+POST   /api/blog/postagens               publicar postagem
+PUT    /api/blog/postagens/{id}          editar postagem
+DELETE /api/blog/postagens/{id}          remoção lógica (publicada=false)
+```
+
+Os campos obrigatórios são `titulo`, `resumo`, `categoria` e `conteudo` para artigos, e `titulo` e `texto` para postagens. O autor e os timestamps são definidos no servidor. O schema é atualizado pelo JPA conforme `SPRING_JPA_HIBERNATE_DDL_AUTO` (padrão `update`); antes de atualizar produção, faça backup do volume PostgreSQL `postgres_data`.
+
 ## Pré-requisitos
 
 - Java 17+

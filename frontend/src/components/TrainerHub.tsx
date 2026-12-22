@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import api from "../services/api";
 import {
   ArrowRight,
   CheckCircle2,
@@ -275,15 +276,20 @@ const TrainerHub: React.FC<TrainerHubProps> = ({ onScoreChange }) => {
   const [indice, setIndice] = useState(0);
   const [resposta, setResposta] = useState("");
   const [resultado, setResultado] = useState<"certo" | "errado" | null>(null);
-  const [pontuacao, setPontuacao] = useState(() => {
-    const valor = Number(localStorage.getItem("ti-trainer-score") || 0);
-    return Number.isFinite(valor) ? valor : 0;
-  });
+  const [pontuacao, setPontuacao] = useState(0);
+  const [progressoCarregado, setProgressoCarregado] = useState(false);
 
-  React.useEffect(() => {
-    localStorage.setItem("ti-trainer-score", String(pontuacao));
+  useEffect(() => {
+    api.get('/api/progresso/meu')
+      .then(({ data }) => setPontuacao(Number(data?.trainerPontuacao) || 0))
+      .catch(() => undefined)
+      .finally(() => setProgressoCarregado(true));
+  }, []);
+
+  useEffect(() => {
     onScoreChange?.(pontuacao);
-  }, [onScoreChange, pontuacao]);
+    if (progressoCarregado) api.put('/api/progresso/meu', { trainerPontuacao: pontuacao }).catch(() => undefined);
+  }, [onScoreChange, pontuacao, progressoCarregado]);
 
   const trilha = trilhas.find((item) => item.id === trilhaId);
   const desafios = useMemo(() => trilha?.desafios[nivel] ?? [], [trilha, nivel]);

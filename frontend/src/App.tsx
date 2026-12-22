@@ -168,10 +168,7 @@ const DashboardView: React.FC = () => {
   const [conteudos, setConteudos] = useState<Conteudo[]>([]);
   const [contexto, setContexto] = useState<Contexto>({});
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [trainerPontuacao, setTrainerPontuacao] = useState(() => {
-    const valor = Number(localStorage.getItem("ti-trainer-score") || 0);
-    return Number.isFinite(valor) ? valor : 0;
-  });
+  const [trainerPontuacao, setTrainerPontuacao] = useState(0);
 
   // 1. Carregar dados do backend
   const loadData = async () => {

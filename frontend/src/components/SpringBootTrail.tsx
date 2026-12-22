@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import api from '../services/api';
 import {
   BookOpen, Check, CheckCircle2, ChevronDown, Clipboard, Code2, Database,
   ExternalLink, FileCode2, FolderOpen, GitBranch, Play, RotateCcw, Server,
@@ -35,8 +36,6 @@ const QUESTIONS = [
   ['Qual propriedade altera a porta?', ['server.port', 'spring.http.port', 'app.port', 'http.number'], 0, 'Exemplo: server.port=8080.'],
   ['Onde fica uma regra como nome duplicado?', ['Controller', 'Service', 'HTML', 'pom.xml'], 1, 'Regra de negócio deve ficar no Service.'],
 ] as const;
-
-const STORAGE_KEY = 'ti-spring-boot-intellij-trail';
 
 const RunningAttachedProject: React.FC = () => (
   <section className="card card-glow border-lime-300/30">
@@ -93,11 +92,23 @@ const Quiz: React.FC = () => { const [index, setIndex] = useState(0); const [sco
 const SpringBootTrail: React.FC = () => {
   const [aberta, setAberta] = useState('intellij-novo');
   const [etapaAtiva, setEtapaAtiva] = useState('intellij-novo');
-  const [concluidas, setConcluidas] = useState<string[]>(() => { try { const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); return Array.isArray(s) ? s : []; } catch { return []; } });
-  const [itens, setItens] = useState<Record<string, string[]>>(() => { try { const s = JSON.parse(localStorage.getItem(`${STORAGE_KEY}-checklist`) || '{}'); return s && typeof s === 'object' ? s : {}; } catch { return {}; } });
+  const [concluidas, setConcluidas] = useState<string[]>([]);
+  const [itens, setItens] = useState<Record<string, string[]>>({});
+  const [progressoCarregado, setProgressoCarregado] = useState(false);
   const [copiado, setCopiado] = useState<string | null>(null);
-  useEffect(() => { localStorage.setItem(STORAGE_KEY, JSON.stringify(concluidas)); }, [concluidas]);
-  useEffect(() => { localStorage.setItem(`${STORAGE_KEY}-checklist`, JSON.stringify(itens)); }, [itens]);
+  useEffect(() => {
+    api.get('/api/progresso/meu').then(({ data }) => {
+      try {
+        const concluidasSalvas = JSON.parse(data?.trilhaConcluidasJson || '[]');
+        const itensSalvos = JSON.parse(data?.trilhaChecklistJson || '{}');
+        if (Array.isArray(concluidasSalvas)) setConcluidas(concluidasSalvas.filter((item): item is string => typeof item === 'string'));
+        if (itensSalvos && typeof itensSalvos === 'object' && !Array.isArray(itensSalvos)) setItens(itensSalvos);
+      } catch { /* valores inválidos são ignorados e substituídos pelo estado inicial */ }
+    }).catch(() => undefined).finally(() => setProgressoCarregado(true));
+  }, []);
+  useEffect(() => {
+    if (progressoCarregado) api.put('/api/progresso/meu', { trilhaConcluidasJson: JSON.stringify(concluidas), trilhaChecklistJson: JSON.stringify(itens) }).catch(() => undefined);
+  }, [concluidas, itens, progressoCarregado]);
   const progresso = useMemo(() => Math.round(concluidas.length / STEPS.length * 100), [concluidas]);
   const alternar = (id: string) => setConcluidas((old) => old.includes(id) ? old.filter((x) => x !== id) : [...old, id]);
   const marcarItem = (id: string, item: string) => setItens((old) => { const list = old[id] || []; return { ...old, [id]: list.includes(item) ? list.filter((x) => x !== item) : [...list, item] }; });
