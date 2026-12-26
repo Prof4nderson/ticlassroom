@@ -830,7 +830,9 @@ const DashboardView: React.FC = () => {
                     <span className="badge-neon">{curso.codigo}</span>
                   </div>
                   <p className="text-sm txt-dim mb-3">{curso.descricao || "Sem descrição"}</p>
-                  <p className="text-xs txt-faint">Professor: {curso.professor?.nome}</p>
+                  <p className="text-xs txt-faint">
+                    Professor: {curso.professorNome || (typeof curso.professor === "string" ? curso.professor : curso.professor?.nome) || "Não informado"}
+                  </p>
                 </div>
               ))}
             </div>

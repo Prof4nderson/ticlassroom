@@ -15,8 +15,8 @@ export interface UxSettings {
 
 export const UX_PADRAO: UxSettings = {
   tema: 'atual',
-  corBase: '#00ffd1',
-  corApoio: '#7cff4f',
+  corBase: '#197347',
+  corApoio: '#ef9a2b',
   escalaFonte: 1,
   arredondamento: 16,
   brilho: 18,
@@ -26,7 +26,7 @@ export const UX_PADRAO: UxSettings = {
 
 /** Cores padrão de cada tema — usadas quando o usuário restaura ou troca de tema. */
 export const CORES_DO_TEMA: Record<ThemeName, { base: string; apoio: string }> = {
-  atual: { base: '#00ffd1', apoio: '#7cff4f' },
+  atual: { base: '#197347', apoio: '#ef9a2b' },
   cyber: { base: '#00e5ff', apoio: '#ff3ea5' },
   holo: { base: '#0091a7', apoio: '#1f9d55' },
 };

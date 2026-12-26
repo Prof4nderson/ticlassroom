@@ -115,7 +115,7 @@ const RESOURCES: Resource[] = [
       { key: 'email', label: 'E-mail' },
       { key: 'telefone', label: 'Telefone' },
       { key: 'tipo', label: 'Tipo', type: 'select', options: ['ALUNO', 'PROFESSOR', 'ADMIN', 'USER'] },
-      { key: 'instituicao', label: 'Instituição (texto)' },
+      { key: 'instituicaoId', label: 'Instituição', type: 'ref', ref: 'instituicoes', required: true },
       { key: 'senha', label: 'Senha (deixe vazio para manter)', type: 'password', hideInTable: true },
     ],
   },

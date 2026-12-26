@@ -1378,3 +1378,87 @@
 .trainer-challenge-actions { display: flex; justify-content: flex-end; gap: .65rem; margin-top: 1.4rem; }
 @media (max-width: 800px) { .trainer-grid { grid-template-columns: 1fr; } .trainer-intro, .trainer-levels { align-items: flex-start; flex-direction: column; } .trainer-intro-badge { display: none; } .trainer-level-buttons { flex-wrap: wrap; } }
 @media (max-width: 480px) { .trainer-session-header { align-items: flex-start; flex-direction: column; } .trainer-challenge-actions { flex-direction: column; } .trainer-challenge-actions button { width: 100%; } }
+
+/* =========================================================
+   TI Classroom — composição clara verde e laranja
+   Preserva as classes e componentes existentes e especializa
+   apenas a shell visual da aplicação.
+   ========================================================= */
+:root,
+[data-theme='atual'] {
+  --bg-0: #f3f6f2;
+  --bg-1: #fbfcfa;
+  --body-gradient: linear-gradient(180deg, #fbfcfa 0%, #f1f5f1 100%);
+  --grid-line: rgba(24, 91, 58, 0.035);
+  --glass: rgba(255, 255, 255, 0.76);
+  --glass-strong: rgba(255, 255, 255, 0.94);
+  --glass-border: rgba(28, 74, 49, 0.12);
+  --glass-border-lit: rgba(29, 119, 76, 0.38);
+  --surface-a: rgba(255, 255, 255, 0.96);
+  --surface-b: rgba(247, 250, 246, 0.9);
+  --bar-bg: rgba(255, 255, 255, 0.92);
+  --inset-hi: rgba(255, 255, 255, 0.98);
+  --card-shadow: 0 12px 30px -24px rgba(21, 70, 43, 0.42);
+  --neon: #197347;
+  --neon-2: #ef9a2b;
+  --neon-3: #df6f27;
+  --neon-4: #d88919;
+  --neon-soft: rgba(25, 115, 71, 0.12);
+  --neon-3-soft: rgba(223, 111, 39, 0.12);
+  --txt: #203127;
+  --txt-dim: #617067;
+  --txt-faint: #8a988f;
+  --txt-strong: #183122;
+  --on-accent: #ffffff;
+  --input-bg: rgba(255, 255, 255, 0.88);
+  --input-bg-focus: #ffffff;
+  --option-bg: #ffffff;
+  --code-bg: #173b2a;
+  --code-fg: #ffd08a;
+  --quote-bg: rgba(25, 115, 71, 0.06);
+  --title-shadow: 0 1px 0 rgba(255, 255, 255, 0.95);
+  --glow-strength: 0px;
+  --radius-card: 0.9rem;
+}
+
+[data-theme='atual'] body::before { opacity: .55; }
+[data-theme='atual'] .neon,
+[data-theme='atual'] .neon-violet,
+[data-theme='atual'] .neon-lime,
+[data-theme='atual'] .neon-amber { text-shadow: none; }
+[data-theme='atual'] .neon-violet { color: var(--neon-3); }
+[data-theme='atual'] .neon-lime { color: #3b8a4f; }
+[data-theme='atual'] .neon-amber { color: var(--neon-4); }
+[data-theme='atual'] .app-shell { background: #f3f6f2; }
+[data-theme='atual'] .app-shell > aside { width: 220px; flex-basis: 220px; background: #fff; border-right-color: rgba(28, 74, 49, .1); }
+[data-theme='atual'] .sidebar-brand { min-height: 84px; }
+[data-theme='atual'] .brand-mark,
+[data-theme='atual'] .profile-avatar { color: #fff; background: linear-gradient(135deg, #176b43, #2b9a62); box-shadow: 0 7px 16px -10px rgba(25, 115, 71, .65); }
+[data-theme='atual'] .sidebar-section-label { color: #98a39b; }
+[data-theme='atual'] .nav-item { color: #66736a; border-radius: .65rem; }
+[data-theme='atual'] .nav-item:hover { color: #1d4f35; background: #f1f7f1; border-color: transparent; }
+[data-theme='atual'] .nav-item-active { color: #176b43; background: #e9f5eb; border-color: #d5ead8; box-shadow: inset 3px 0 0 #176b43; }
+[data-theme='atual'] .topbar { background: rgba(255, 255, 255, .94); border-bottom-color: rgba(28, 74, 49, .1); }
+[data-theme='atual'] main { background: #f5f7f4; }
+[data-theme='atual'] .dashboard-hero { min-height: 214px; height: 214px; border-color: #d3e9d7; border-radius: 1.05rem; background: radial-gradient(circle at 76% 58%, rgba(239, 154, 43, .18), transparent 25%), linear-gradient(105deg, #e5f4e6 0%, #d7ebd8 58%, #c9e4cc 100%); box-shadow: 0 16px 32px -26px rgba(25, 115, 71, .42); }
+[data-theme='atual'] .dashboard-hero::before { background-image: linear-gradient(rgba(25, 115, 71, .08) 1px, transparent 1px), linear-gradient(90deg, rgba(25, 115, 71, .08) 1px, transparent 1px); }
+[data-theme='atual'] .hero-eyebrow { color: #27734a; }
+[data-theme='atual'] .hero-copy h2,
+[data-theme='atual'] .hero-copy h2 span { color: #1a3324; text-shadow: none; }
+[data-theme='atual'] .hero-copy p { color: #587060; }
+[data-theme='atual'] .hero-book-image { filter: hue-rotate(88deg) saturate(.72) brightness(1.08) drop-shadow(0 12px 18px rgba(25, 115, 71, .22)); mix-blend-mode: multiply; }
+[data-theme='atual'] .progress-card { border-color: #184f35; background: radial-gradient(circle at 90% 8%, rgba(239, 154, 43, .22), transparent 36%), linear-gradient(145deg, #1b5639, #123b29); box-shadow: 0 16px 34px -25px rgba(15, 68, 40, .75); }
+[data-theme='atual'] .progress-heading > span { color: #ffc66c; background: rgba(239, 154, 43, .16); }
+[data-theme='atual'] .progress-donut { background: radial-gradient(circle at center, #173d2a 54%, transparent 55%), conic-gradient(#f0a03b 0 72%, rgba(255,255,255,.18) 72% 100%); box-shadow: none; }
+[data-theme='atual'] .progress-facts b { color: #fff4df; }
+[data-theme='atual'] .card { border-color: rgba(28, 74, 49, .1); box-shadow: 0 10px 26px -24px rgba(21, 70, 43, .55); }
+[data-theme='atual'] .card:hover { border-color: rgba(25, 115, 71, .32); box-shadow: 0 14px 28px -24px rgba(25, 115, 71, .52); }
+[data-theme='atual'] .btn-primary { background: linear-gradient(135deg, #176b43, #2e9a62); box-shadow: 0 10px 24px -15px rgba(25, 115, 71, .8); }
+[data-theme='atual'] .btn-secondary { color: #2b513a; background: #fff; border-color: #cfe1d2; }
+[data-theme='atual'] .btn-secondary:hover { border-color: #ef9a2b; }
+[data-theme='atual'] .badge-neon { color: #176b43; background: #e7f4e8; border-color: #cbe3cf; }
+[data-theme='atual'] .chip-info { background: #fff; border-color: #dbe8dc; }
+[data-theme='atual'] .divider { border-color: rgba(28, 74, 49, .1); }
+[data-theme='atual'] .notification-btn span { background: #ef9a2b; box-shadow: 0 0 7px rgba(239, 154, 43, .45); }
+[data-theme='atual'] .dot-live { background: #ef9a2b; box-shadow: 0 0 10px rgba(239, 154, 43, .55); }
+@media (max-width: 767px) { [data-theme='atual'] .app-shell > aside { width: min(84vw, 300px); flex-basis: min(84vw, 300px); } }

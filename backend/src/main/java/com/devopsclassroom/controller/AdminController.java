@@ -98,6 +98,9 @@ public class AdminController {
         m.put("telefone", u.getTelefone());
         m.put("tipo", u.getTipo() != null ? u.getTipo().name() : null);
         m.put("instituicao", u.getInstituicao());
+        m.put("instituicaoId", instituicoes.findAll().stream()
+                .filter(i -> u.getInstituicao() != null && u.getInstituicao().equalsIgnoreCase(i.getNome()))
+                .map(Instituicao::getId).findFirst().orElse(null));
         m.put("bio", u.getBio());
         return m;
     }
@@ -207,7 +210,10 @@ public class AdminController {
         u.setNome(Objects.requireNonNullElse(str(body, "nome"), login));
         u.setEmail(str(body, "email"));
         u.setTelefone(str(body, "telefone"));
-        u.setInstituicao(str(body, "instituicao"));
+        Long instituicaoId = id(body, "instituicaoId");
+        u.setInstituicao(instituicaoId != null
+                ? required(instituicoes.findById(instituicaoId), "Instituição inválida").getNome()
+                : str(body, "instituicao"));
         u.setBio(str(body, "bio"));
         u.setTipo(TipoUsuario.fromValue(Objects.requireNonNullElse(str(body, "tipo"), "ALUNO")));
         String senha = str(body, "senha");
@@ -222,7 +228,13 @@ public class AdminController {
         if (str(body, "nome") != null) u.setNome(str(body, "nome"));
         if (body.containsKey("email")) u.setEmail(str(body, "email"));
         if (body.containsKey("telefone")) u.setTelefone(str(body, "telefone"));
-        if (body.containsKey("instituicao")) u.setInstituicao(str(body, "instituicao"));
+        if (body.containsKey("instituicaoId")) {
+            Long instituicaoId = id(body, "instituicaoId");
+            u.setInstituicao(instituicaoId == null ? null
+                    : required(instituicoes.findById(instituicaoId), "Instituição inválida").getNome());
+        } else if (body.containsKey("instituicao")) {
+            u.setInstituicao(str(body, "instituicao"));
+        }
         if (body.containsKey("bio")) u.setBio(str(body, "bio"));
         if (str(body, "tipo") != null) u.setTipo(TipoUsuario.fromValue(str(body, "tipo")));
         if (str(body, "senha") != null) u.setSenha(passwordEncoder.encode(str(body, "senha")));

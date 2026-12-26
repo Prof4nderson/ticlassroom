@@ -15,7 +15,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/cursos")
@@ -45,8 +47,21 @@ public class CursoController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Curso>> listarCursos() {
-        return ResponseEntity.ok(cursoService.listarCursos());
+    public ResponseEntity<List<Map<String, Object>>> listarCursos() {
+        return ResponseEntity.ok(cursoService.listarCursos().stream().map(this::mapCurso).toList());
+    }
+
+    private Map<String, Object> mapCurso(Curso curso) {
+        Map<String, Object> resposta = new LinkedHashMap<>();
+        resposta.put("id", curso.getId());
+        resposta.put("nome", curso.getNome());
+        resposta.put("descricao", curso.getDescricao());
+        resposta.put("codigo", curso.getCodigo());
+        resposta.put("professorId", curso.getProfessor() != null ? curso.getProfessor().getId() : null);
+        resposta.put("professorNome", curso.getProfessor() != null ? curso.getProfessor().getNome() : null);
+        resposta.put("instituicaoId", curso.getInstituicao() != null ? curso.getInstituicao().getId() : null);
+        resposta.put("instituicao", curso.getInstituicao() != null ? curso.getInstituicao().getNome() : null);
+        return resposta;
     }
 
     @GetMapping("/{id}")
