@@ -1299,6 +1299,21 @@ const ChatRoom: React.FC<ChatRoomProps> = ({ aula, user, onLeave }) => {
     const endpoint = mencionaGroq ? "/api/rag/groq-chat" : "/api/rag/chat";
     setAiAgentName(agente);
     setIsAiThinking(true);
+    // Segurança: se a resposta do agente nunca chegar (ex.: backend falhou
+    // antes de publicar no STOMP), destrava a tela em vez de ficar preso em
+    // "@Groq está pensando..." para sempre. O @Coder (Ollama local) pode
+    // demorar mais; o @Groq normalmente responde em segundos.
+    const limiteMs = mencionaGroq ? 90000 : 330000;
+    window.setTimeout(() => {
+      setIsAiThinking((pensando) => {
+        if (pensando) {
+          toast.error(
+            `O @${agente} não respondeu a tempo. Verifique a chave/modelo do agente no backend (GROQ_API_KEY/GROQ_MODEL) e tente novamente.`,
+          );
+        }
+        return false;
+      });
+    }, limiteMs);
     try {
       const perguntaLimpa = textoEnviar.replace(/@(groq|coder)\b/gi, "").trim();
       await api.post(endpoint, { mensagem: perguntaLimpa, aulaId: aula.id, sala });

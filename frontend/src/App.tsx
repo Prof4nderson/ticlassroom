@@ -184,6 +184,16 @@ const DashboardView: React.FC = () => {
 
       setAulas(aulasResp.data);
       setCursos(cursosResp.data);
+      // Pontuação salva do Trainer/trilhas: antes o card "Seu Progresso"
+      // usava só o estado local (0) e só era atualizado se o TrainerHub
+      // montasse na sessão — pontos já ganhos sumiam ao abrir o dashboard.
+      try {
+        const progressoResp = await api.get("/api/progresso/meu");
+        const salva = Number(progressoResp.data?.trainerPontuacao) || 0;
+        if (salva > 0) setTrainerPontuacao(salva);
+      } catch {
+        // Mantém o valor atual em memória se o progresso não carregar.
+      }
       // Alunos têm carregamento próprio: uma falha aqui (ex.: 403 transitório,
       // rede ou payload inesperado) NÃO pode zerar aulas/cursos nem o contador
       // silenciosamente — antes, tudo estava num único Promise.all e qualquer

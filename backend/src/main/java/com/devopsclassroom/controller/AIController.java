@@ -147,7 +147,50 @@ public class AIController {
             messagingTemplate.convertAndSend(destino, mensagemService.montarResposta(mensagemSalva));
         } catch (Exception e) {
             log.error("Falha ao processar/publicar resposta do @Groq na aula {}", aulaId, e);
+            // Antes a exceção era só logada no servidor: nenhuma mensagem
+            // chegava à sala e o frontend ficava preso em "@Groq está
+            // pensando..." para sempre. Publica o erro como mensagem do
+            // próprio @Groq para destravar a tela e mostrar o motivo.
+            publicarErroAgente(aulaId, sala, "Groq",
+                    "Não consegui responder agora. Verifique se GROQ_API_KEY/GROQ_MODEL estão configurados no backend e tente novamente em instantes. Detalhe: "
+                            + detalheSeguro(e));
         }
+    }
+
+    private void publicarErroAgente(Long aulaId, String sala, String loginAgente, String conteudo) {
+        try {
+            Usuario bot = usuarioRepository.findByLogin(loginAgente).orElseGet(() -> {
+                Usuario novoBot = new Usuario();
+                novoBot.setLogin(loginAgente);
+                novoBot.setSenha(loginAgente);
+                novoBot.setNome("Groq".equals(loginAgente) ? "Groq" : "Coder");
+                novoBot.setTipo(TipoUsuario.AI);
+                return usuarioRepository.save(novoBot);
+            });
+            MensagemRequest mensagemBot = new MensagemRequest();
+            mensagemBot.setAulaId(aulaId);
+            mensagemBot.setConteudo(conteudo);
+            mensagemBot.setTipo("TEXT");
+            mensagemBot.setSala(sala);
+            var mensagemSalva = mensagemService.criarMensagem(mensagemBot, bot.getId());
+            String destino = "PROFESSORES".equals(sala)
+                    ? "/topic/chat/" + aulaId + "/professores"
+                    : "/topic/chat/" + aulaId;
+            messagingTemplate.convertAndSend(destino, mensagemService.montarResposta(mensagemSalva));
+        } catch (Exception erroAoPublicar) {
+            log.error("Falha também ao publicar o erro do agente {} na aula {}", loginAgente, aulaId, erroAoPublicar);
+        }
+    }
+
+    private String detalheSeguro(Throwable erro) {
+        Throwable atual = erro;
+        while (atual.getCause() != null && (atual.getMessage() == null || atual.getMessage().isBlank())) {
+            atual = atual.getCause();
+        }
+        String mensagem = atual.getMessage();
+        if (mensagem == null || mensagem.isBlank()) return "erro interno; consulte os logs do backend.";
+        String limpa = mensagem.replaceAll("[\\p{Cntrl}&&[^\\n\\t]]", " ").replaceAll("\\s+", " ").trim();
+        return limpa.length() > 300 ? limpa.substring(0, 300) : limpa;
     }
 
     @PostMapping("/avaliar-codigo")

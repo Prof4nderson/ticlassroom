@@ -278,18 +278,29 @@ const TrainerHub: React.FC<TrainerHubProps> = ({ onScoreChange }) => {
   const [resultado, setResultado] = useState<"certo" | "errado" | null>(null);
   const [pontuacao, setPontuacao] = useState(0);
   const [progressoCarregado, setProgressoCarregado] = useState(false);
+  const [ultimaPontuacaoSalva, setUltimaPontuacaoSalva] = useState(0);
 
   useEffect(() => {
     api.get('/api/progresso/meu')
-      .then(({ data }) => setPontuacao(Number(data?.trainerPontuacao) || 0))
+      .then(({ data }) => {
+        const salva = Number(data?.trainerPontuacao) || 0;
+        setUltimaPontuacaoSalva(salva);
+        setPontuacao((atual) => Math.max(atual, salva));
+      })
       .catch(() => undefined)
       .finally(() => setProgressoCarregado(true));
   }, []);
 
   useEffect(() => {
     onScoreChange?.(pontuacao);
-    if (progressoCarregado) api.put('/api/progresso/meu', { trainerPontuacao: pontuacao }).catch(() => undefined);
-  }, [onScoreChange, pontuacao, progressoCarregado]);
+    // Só persiste depois de carregar e nunca regrede: uma abertura rápida do
+    // Trainer (estado ainda 0) não pode apagar os pontos já ganhos.
+    if (!progressoCarregado) return;
+    const paraSalvar = Math.max(pontuacao, ultimaPontuacaoSalva);
+    if (paraSalvar === ultimaPontuacaoSalva && pontuacao === ultimaPontuacaoSalva) return;
+    setUltimaPontuacaoSalva(paraSalvar);
+    api.put('/api/progresso/meu', { trainerPontuacao: paraSalvar }).catch(() => undefined);
+  }, [onScoreChange, pontuacao, progressoCarregado, ultimaPontuacaoSalva]);
 
   const trilha = trilhas.find((item) => item.id === trilhaId);
   const desafios = useMemo(() => trilha?.desafios[nivel] ?? [], [trilha, nivel]);

@@ -44,7 +44,12 @@ public class ProgressoController {
     public Map<String, Object> salvar(@RequestBody Map<String, Object> body, Authentication auth) {
         UsuarioProgresso progresso = obter(usuario(auth));
         if (body.containsKey("trainerPontuacao")) {
-            try { progresso.setTrainerPontuacao(Integer.parseInt(String.valueOf(body.get("trainerPontuacao")))); }
+            try {
+                int recebida = Integer.parseInt(String.valueOf(body.get("trainerPontuacao")));
+                // Nunca regredir: um cliente com estado ainda não carregado
+                // (0) não pode apagar pontos já ganhos nas trilhas/Trainer.
+                progresso.setTrainerPontuacao(Math.max(progresso.getTrainerPontuacao(), recebida));
+            }
             catch (NumberFormatException ex) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Pontuação inválida"); }
         }
         if (body.containsKey("trilhaConcluidasJson")) progresso.setTrilhaConcluidasJson(String.valueOf(body.get("trilhaConcluidasJson")));
