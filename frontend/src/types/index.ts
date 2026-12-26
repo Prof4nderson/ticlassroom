@@ -4,7 +4,8 @@ export interface Usuario {
   nome: string;
   email: string;
   telefone: string;
-  tipo: 'ALUNO' | 'PROFESSOR' | 'ADMIN';
+  // Inclui USER legado (cadastros antigos matriculados) para não filtrar alunos fora da contagem.
+  tipo: 'ALUNO' | 'PROFESSOR' | 'ADMIN' | 'USER';
   instituicao: string;
   avatar: string;
   bio: string;

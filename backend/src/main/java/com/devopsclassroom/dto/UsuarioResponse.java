@@ -22,7 +22,7 @@ public class UsuarioResponse {
         r.nome = u.getNome();
         r.email = u.getEmail();
         r.telefone = u.getTelefone();
-        r.tipo = u.getTipo().name();
+        r.tipo = u.getTipo() == null ? null : u.getTipo().name();
         r.instituicao = u.getInstituicao();
         r.avatar = u.getAvatar();
         r.bio = u.getBio();

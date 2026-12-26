@@ -140,6 +140,29 @@ public class UsuarioService {
                 .toList();
     }
 
+    /**
+     * Alunos para o contador/tabela do dashboard do professor.
+     * Inclui quem tem tipo ALUNO e também usuários legados com tipo USER que
+     * possuem matrícula ATIVA (cadastros antigos matriculados na turma/aula),
+     * evitando o "0 alunos" quando há aluno matriculado com tipo legado.
+     * Sem duplicados, ordenado por nome.
+     */
+    public List<UsuarioResponse> listarAlunos() {
+        java.util.Map<Long, Usuario> alunos = new java.util.LinkedHashMap<>();
+        usuarioRepository.findByTipo(TipoUsuario.ALUNO).forEach(u -> alunos.put(u.getId(), u));
+        matriculaRepository.findByStatus(StatusMatricula.ATIVA).forEach(m -> {
+            Usuario u = m.getUsuario();
+            if (u != null && u.getId() != null) {
+                alunos.putIfAbsent(u.getId(), u);
+            }
+        });
+        return alunos.values().stream()
+                .sorted(java.util.Comparator.comparing(
+                        u -> (u.getNome() != null ? u.getNome() : "").toLowerCase(java.util.Locale.ROOT)))
+                .map(UsuarioResponse::fromEntity)
+                .toList();
+    }
+
     public UsuarioResponse buscarPorId(Long id) {
         return usuarioRepository.findById(id)
                 .map(UsuarioResponse::fromEntity)

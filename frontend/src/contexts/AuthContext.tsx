@@ -196,7 +196,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       nome: data.nome,
       email: '',
       telefone: '',
-      tipo: data.tipoUsuario,
+      // O login devolve `tipoUsuario`; normaliza para maiúsculas para que
+      // comparações como user.tipo === "PROFESSOR" nunca falhem por casing.
+      tipo: String((data as any).tipoUsuario ?? (data as any).tipo ?? '').trim().toUpperCase(),
       instituicao: '',
       avatar: '',
       bio: '',
@@ -210,7 +212,14 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       });
       if (userResponse.ok) {
         const userText = await userResponse.text();
-        if (userText) userData = JSON.parse(userText) as Usuario;
+        if (userText) {
+          const parsed = JSON.parse(userText) as any;
+          // /me devolve `tipo`, mas aceita legado `tipoUsuario` e normaliza o casing.
+          parsed.tipo = String(parsed.tipo ?? parsed.tipoUsuario ?? fallbackUser.tipo ?? '')
+            .trim()
+            .toUpperCase();
+          userData = parsed as Usuario;
+        }
       }
     } catch {
       // Mantém os dados retornados pelo endpoint de login.

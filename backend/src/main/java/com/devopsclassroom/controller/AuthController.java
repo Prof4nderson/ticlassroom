@@ -137,6 +137,15 @@ public class AuthController {
         return ResponseEntity.ok(usuarioService.listarUsuarios());
     }
 
+    // Lista dedicada de alunos para o dashboard (contador + tabela de alunos).
+    // Antes o frontend filtrava GET /users no cliente dentro do mesmo
+    // Promise.all de aulas/cursos: qualquer falha ali zerava o contador.
+    @GetMapping("/users/alunos")
+    public ResponseEntity<List<UsuarioResponse>> listarAlunos(Authentication auth) {
+        exigirProfessor(auth);
+        return ResponseEntity.ok(usuarioService.listarAlunos());
+    }
+
     @GetMapping("/users/{id}")
     public ResponseEntity<UsuarioResponse> buscarUsuario(@PathVariable Long id, Authentication auth) {
         Usuario autenticado = usuarioAutenticado(auth);

@@ -173,17 +173,38 @@ const DashboardView: React.FC = () => {
   // 1. Carregar dados do backend
   const loadData = async () => {
     try {
-      const [aulasResp, cursosResp, alunosResp] = await Promise.all([
+      const tipoAtual = String((user as any)?.tipo ?? (user as any)?.tipoUsuario ?? "")
+        .trim()
+        .toUpperCase();
+      const ehProfessorOuAdmin = tipoAtual === "PROFESSOR" || tipoAtual === "ADMIN";
+      const [aulasResp, cursosResp] = await Promise.all([
         api.get("/api/aulas/em-andamento"),
         api.get("/api/cursos"),
-        user?.tipo === "PROFESSOR" || user?.tipo === "ADMIN"
-          ? api.get("/api/auth/users")
-          : Promise.resolve({ data: [] }),
       ]);
 
       setAulas(aulasResp.data);
       setCursos(cursosResp.data);
-      setAlunos(alunosResp.data.filter((u: any) => u.tipo === "ALUNO"));
+      // Alunos têm carregamento próprio: uma falha aqui (ex.: 403 transitório,
+      // rede ou payload inesperado) NÃO pode zerar aulas/cursos nem o contador
+      // silenciosamente — antes, tudo estava num único Promise.all e qualquer
+      // rejeição abortava antes de setAlunos(), deixando o card em 0.
+      if (ehProfessorOuAdmin) {
+        try {
+          const alunosResp = await api.get("/api/auth/users/alunos");
+          const lista = Array.isArray(alunosResp.data) ? alunosResp.data : [];
+          setAlunos(
+            lista.filter((u: any) => {
+              const tipo = String(u?.tipo ?? u?.tipoUsuario ?? "").trim().toUpperCase();
+              return tipo === "ALUNO" || tipo === "USER";
+            }),
+          );
+        } catch (alunosError: any) {
+          console.warn(
+            "Não foi possível carregar os alunos cadastrados; o contador pode estar desatualizado.",
+            alunosError?.response?.status ?? alunosError?.message ?? alunosError,
+          );
+        }
+      }
       try {
         const trilhasResp = await api.get("/api/aprendizado/trilhas");
         const trilhasApi = Array.isArray(trilhasResp.data) ? trilhasResp.data : [];
