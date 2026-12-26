@@ -232,7 +232,7 @@ const CodeSnippet: React.FC<{ content: string }> = ({ content }) => {
   const snippet = extrairSnippet(content);
   return (
     <>
-      {snippet.textoAntes && <p className="text-sm whitespace-pre-wrap">{snippet.textoAntes}</p>}
+      {snippet.textoAntes && <FormattedText text={snippet.textoAntes} />}
       <div className="my-2 overflow-hidden rounded-xl border border-cyan-300/15 bg-slate-950/80">
         <div className="flex items-center justify-between border-b border-white/10 px-3 py-1.5 text-[11px] text-cyan-100/80">
           <span className="flex items-center gap-1.5">
@@ -245,8 +245,106 @@ const CodeSnippet: React.FC<{ content: string }> = ({ content }) => {
           <code>{snippet.codigo}</code>
         </pre>
       </div>
-      {snippet.textoDepois && <p className="text-sm whitespace-pre-wrap">{snippet.textoDepois}</p>}
+      {snippet.textoDepois && <FormattedText text={snippet.textoDepois} />}
     </>
+  );
+};
+
+/**
+ * Formata o texto das mensagens (em especial as respostas/revisões do @Groq).
+ * O modelo às vezes devolve quebras como `<br>`, `<br/>`, `<p>...</p>` literais
+ * ou um bloco único condensado. Aqui convertemos tudo para quebras reais de
+ * forma segura (sem dangerouslySetInnerHTML): `<br>`/`<p>` viram parágrafos,
+ * títulos com `**...**` ou `1.`/`-` viram títulos/listas e o inline code fica
+ * destacado. Blocos ``` são tratados pelo CodeSnippet.
+ */
+const limparMarcacaoHtml = (texto: string): string =>
+  texto
+    .replace(/\r\n?/g, "\n")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/p>\s*<p[^>]*>/gi, "\n\n")
+    .replace(/<\/?(?:p|div|section|article|li|ul|ol|h[1-6]|blockquote)[^>]*>/gi, "\n")
+    .replace(/<[^>]+>/g, "");
+
+const renderInline = (texto: string, keyPrefix: string): React.ReactNode[] => {
+  const partes: React.ReactNode[] = [];
+  const regex = /(\*\*[^*]+\*\*|`[^`]+`)/g;
+  let ultimo = 0;
+  let indice = 0;
+  let m: RegExpExecArray | null;
+  while ((m = regex.exec(texto)) !== null) {
+    if (m.index > ultimo) partes.push(texto.slice(ultimo, m.index));
+    const trecho = m[0];
+    if (trecho.startsWith("**")) {
+      partes.push(
+        <strong key={`${keyPrefix}-b${indice}`} className="font-semibold text-inherit">
+          {trecho.slice(2, -2)}
+        </strong>,
+      );
+    } else {
+      partes.push(
+        <code
+          key={`${keyPrefix}-c${indice}`}
+          className="rounded bg-black/30 px-1 py-0.5 text-[12px] leading-relaxed text-cyan-100"
+        >
+          {trecho.slice(1, -1)}
+        </code>,
+      );
+    }
+    indice += 1;
+    ultimo = m.index + trecho.length;
+  }
+  if (ultimo < texto.length) partes.push(texto.slice(ultimo));
+  return partes;
+};
+
+const FormattedText: React.FC<{ text: string }> = ({ text }) => {
+  const limpo = limparMarcacaoHtml(text || "");
+  const blocos = limpo
+    .split(/\n{2,}/)
+    .map((b) => b.trim())
+    .filter(Boolean);
+  if (blocos.length === 0) return null;
+  return (
+    <div className="space-y-2 text-sm leading-relaxed break-words">
+      {blocos.map((bloco, i) => {
+        const linhas = bloco.split("\n").map((l) => l.trim()).filter(Boolean);
+        const primeira = linhas[0] || "";
+        const tituloForte = primeira.match(/^\*\*(.+)\*\*:?\.?\s*$/) || primeira.match(/^(.{3,80}:)\s*$/);
+        const ehTitulo =
+          tituloForte !== null &&
+          linhas.length === 1 &&
+          !/^[-\d]/.test(primeira) &&
+          /[A-ZÀ-Ú]/.test(primeira);
+        if (ehTitulo) {
+          return (
+            <p key={i} className="pt-1 font-semibold leading-snug">
+              {renderInline(tituloForte![1], `t${i}`)}
+            </p>
+          );
+        }
+        const itensLista = linhas.filter((l) => /^(?:[-•*]\s+|\d+[.)]\s+)/.test(l));
+        if (itensLista.length === Math.max(1, linhas.length) && linhas.length > 1) {
+          return (
+            <ul key={i} className="list-disc space-y-1 pl-5">
+              {linhas.map((linha, j) => (
+                <li key={j}>{renderInline(linha.replace(/^(?:[-•*]\s+|\d+[.)]\s+)/, ""), `li${i}-${j}`)}</li>
+              ))}
+            </ul>
+          );
+        }
+        return (
+          <p key={i} className="whitespace-pre-wrap">
+            {linhas.map((linha, j) => (
+              <React.Fragment key={j}>
+                {j > 0 && <br />}
+                {renderInline(linha, `p${i}-${j}`)}
+              </React.Fragment>
+            ))}
+          </p>
+        );
+      })}
+    </div>
   );
 };
 
@@ -2572,7 +2670,7 @@ const ChatRoom: React.FC<ChatRoomProps> = ({ aula, user, onLeave }) => {
                     </button>
                   )}
                   {msg.conteudo && msg.conteudo !== msg.nomeArquivo && !ehSnippet(msg) && (
-                    <p className="text-sm whitespace-pre-wrap">{msg.conteudo}</p>
+                    <FormattedText text={msg.conteudo} />
                   )}
                   {msg.conteudo && ehSnippet(msg) && <CodeSnippet content={msg.conteudo} />}
                   {ehSnippet(msg) && (
