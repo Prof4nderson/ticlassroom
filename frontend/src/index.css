@@ -1383,8 +1383,11 @@
    TI Classroom — composição clara verde e laranja
    Preserva as classes e componentes existentes e especializa
    apenas a shell visual da aplicação.
+   IMPORTANTE: este bloco NÃO pode usar `:root` sozinho. O `:root`
+   é o <html>; quando data-theme='escuro'/'cyber'/'holo', um `:root`
+   claro posterior vencia na cascata e o modo escuro ficava claro.
+   O padrão sem data-theme continua escuro (primeiro bloco :root).
    ========================================================= */
-:root,
 [data-theme='atual'] {
   --bg-0: #f3f6f2;
   --bg-1: #fbfcfa;
@@ -1607,4 +1610,40 @@ html.ux-fundo-claro .login-classes-panel {
 }
 html.ux-fundo-escuro .login-classes-panel {
   background: linear-gradient(145deg, color-mix(in srgb, var(--bg-1) 90%, transparent), color-mix(in srgb, var(--bg-0) 94%, transparent));
+}
+
+/* =========================================================
+   TI Classroom — reforço final do modo escuro (verde/laranja)
+   Fica no FIM do arquivo e usa html[data-theme='escuro'] (maior
+   especificidade que :root/[data-theme='atual'] genéricos) para
+   garantir fundo preto puro mesmo com corFundo personalizada
+   escura ou com classes utilitárias claras de componentes.
+   A cor de fundo escolhida pelo usuário (variáveis inline) continua
+   vencendo quando definida, pois inline > stylesheet.
+   ========================================================= */
+html[data-theme='escuro'] {
+  --bg-0: #000000;
+  --bg-1: #050505;
+  --bg-solid: #000000;
+  --neon: #2fae6e;
+  --neon-2: #ef9a2b;
+  --neon-3: #e07b24;
+  --neon-4: #f2b04e;
+  --txt: #eef7f0;
+  --txt-dim: #a7bfae;
+  --txt-faint: #6f8577;
+  --txt-strong: #ffffff;
+  --bar-bg: rgba(0, 0, 0, 0.82);
+  --toast-bg: rgba(0, 0, 0, 0.96);
+  --toast-fg: #eef7f0;
+  color-scheme: dark;
+}
+html[data-theme='escuro'] body {
+  background-color: #000000;
+}
+html[data-theme='escuro'] .app-shell {
+  background: linear-gradient(135deg, rgba(47, 174, 110, 0.10), transparent 42%);
+}
+html[data-theme='escuro'] main {
+  background: transparent;
 }

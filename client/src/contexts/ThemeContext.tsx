@@ -18,7 +18,9 @@ interface ThemeProviderProps {
 
 export function ThemeProvider({
   children,
-  defaultTheme = "light",
+  // Padrão TI Classroom: modo escuro (fundo preto, verde/laranja).
+  // Antes era "light" e qualquer uso sem defaultTheme explícito ficava claro.
+  defaultTheme = "dark",
   switchable = false,
 }: ThemeProviderProps) {
   const [theme, setTheme] = useState<Theme>(() => {
@@ -33,8 +35,12 @@ export function ThemeProvider({
     const root = document.documentElement;
     if (theme === "dark") {
       root.classList.add("dark");
+      root.setAttribute("data-theme", "escuro");
+      root.style.colorScheme = "dark";
     } else {
       root.classList.remove("dark");
+      root.setAttribute("data-theme", "atual");
+      root.style.colorScheme = "light";
     }
 
     if (switchable) {

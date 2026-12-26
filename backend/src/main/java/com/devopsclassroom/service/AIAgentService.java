@@ -13,12 +13,16 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import dev.langchain4j.store.embedding.filter.Filter;
 import dev.langchain4j.store.embedding.filter.MetadataFilterBuilder;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.io.InputStream;
 
 @Service
 public class AIAgentService {
+
+    private static final Logger log = LoggerFactory.getLogger(AIAgentService.class);
 
     private final CoderAssistant coderAssistant;
     private final EmbeddingModel embeddingModel;
@@ -40,6 +44,9 @@ public class AIAgentService {
         try {
             return coderAssistant.chatSync(pergunta);
         } catch (Exception e) {
+            // Antes o erro era engolido: sem log não dava para saber se era
+            // Ollama fora do ar, modelo ausente ou PGVector indisponível.
+            log.warn("@Coder indisponível (Ollama/PGVector/modelo): {}", e.getMessage());
             return "Não foi possível consultar o @Coder agora. Verifique se o Ollama e o PGVector estão disponíveis.";
         }
     }

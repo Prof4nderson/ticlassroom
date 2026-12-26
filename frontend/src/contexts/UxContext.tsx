@@ -98,9 +98,14 @@ function carregar(): UxSettings {
       if (mesclado.corFundo !== null && !HEX_VALIDO.test(mesclado.corFundo)) mesclado.corFundo = null;
       return mesclado;
     }
-    const temaAntigo = localStorage.getItem(LEGACY_THEME_KEY) as ThemeName | null;
-    if (temaAntigo && CORES_DO_TEMA[temaAntigo]) {
-      return { ...UX_PADRAO, tema: temaAntigo, ...{ corBase: CORES_DO_TEMA[temaAntigo].base, corApoio: CORES_DO_TEMA[temaAntigo].apoio } };
+    const temaBruto = localStorage.getItem(LEGACY_THEME_KEY);
+    // Migração: versões antigas salvavam 'dark'/'light' (ou 'atual' rotulado
+    // como escuro, mas com CSS claro). 'dark' vira o novo tema 'escuro'
+    // (fundo preto, verde/laranja); 'light' vira 'atual' (claro).
+    const temaMigrado: ThemeName | null =
+      temaBruto === 'dark' ? 'escuro' : temaBruto === 'light' ? 'atual' : (temaBruto as ThemeName | null);
+    if (temaMigrado && CORES_DO_TEMA[temaMigrado]) {
+      return { ...UX_PADRAO, tema: temaMigrado, corBase: CORES_DO_TEMA[temaMigrado].base, corApoio: CORES_DO_TEMA[temaMigrado].apoio };
     }
   } catch {
     /* preferências inválidas: volta ao padrão */

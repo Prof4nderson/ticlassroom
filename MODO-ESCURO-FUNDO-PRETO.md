@@ -1,29 +1,52 @@
-# TI Classroom — projeto original mantido (Spring Boot + Vite)
+# TI Classroom — modo escuro preto/verde/laranja (corrigido)
 
-Estrutura original preservada: backend Spring Boot (`backend/`, sem nenhuma alteração),
-frontend Vite (`frontend/`, servido via Nginx com proxy `/api` e `/ws` para o Spring Boot),
-PostgreSQL e Ollama via `docker-compose.yml`.
+Projeto original mantido: Spring Boot (`backend/`) + Vite (`frontend/`, Nginx).
+Não foi substituído por outro frontend. Os apps extras da raiz (`src/`) e `client/`
+também receberam o mesmo tema escuro para não vazarem claro.
 
-## O que mudou (somente frontend)
-1. **Modo escuro reconstruído com fundo preto** — novo tema `escuro` em
-   `frontend/src/index.css` (`[data-theme='escuro']`): `--bg-0: #000000`,
-   `--bg-1: #050505`, `--bg-solid: #000000`, textos claros e acentos
-   verde `#2fae6e` / laranja `#ef9a2b`. O tema `atual` foi renomeado no painel
-   para **Claro** (ele já era claro no CSS; o rótulo "Escuro" estava errado).
-2. **Cor de fundo personalizável** nas configurações de UX (botão UX):
-   campo `corFundo` no `UxContext` com seletor de cor, campo hex e tons sugeridos
-   (Preto `#000000` primeiro). Salva em `localStorage` e reaplica sem flash.
-3. Botão **UX** em todas as telas (movido para a raiz do `App.tsx`).
-4. Correção de contraste do painel "Cursos Disponíveis" no tema claro.
+## Causa do erro "escuro claro" (encontrada e corrigida)
+No `frontend/src/index.css` havia DOIS blocos `:root`: o base escuro (linha 18)
+e um posterior claro verde/laranja (linha 1387, `:root, [data-theme='atual']`).
+Como `:root` é o `<html>`, o bloco claro posterior vencia na cascata e, sem
+`data-theme` (ou com preferência antiga), o app pintava claro.
 
-Arquivos alterados (6): `frontend/index.html`, `frontend/src/App.tsx`,
-`frontend/src/components/UxBadge.tsx`, `frontend/src/components/ThemeSwitcher.tsx`,
-`frontend/src/contexts/UxContext.tsx`, `frontend/src/index.css`.
-Nenhum arquivo do backend foi alterado.
+Correções:
+1. `frontend/src/index.css`
+   - Bloco claro isolado em `[data-theme='atual']` (sem `:root`).
+   - Reforço no fim do arquivo: `html[data-theme='escuro']` com
+     `--bg-0/#bg-solid/body: #000000`, verde `#2fae6e`, laranja `#ef9a2b`.
+2. Migração de preferência antiga (`dark` -> `escuro`, `light` -> `atual`) em
+   `UxContext.tsx`, `ThemeSwitcher.tsx` e no script pré-pintura do `index.html`.
+   Quem já salvou "escuro" continua no escuro preto; quem tinha o claro
+   rotulado de escuro antigo não trava mais.
+3. `src/styles.css` + `src/routes/index.tsx` (app da raiz): novo tema
+   `escuro` preto/verde/laranja + botão E; padrão migrado para `escuro`.
+4. `client/src/contexts/ThemeContext.tsx` + `client/src/index.css`:
+   padrão `dark`, `data-theme="escuro"`, paleta preta/verde/laranja.
+
+## Cor de fundo nas configurações de UX (mantida)
+Botão UX em todas as telas: seletor de cor, campo hex e swatches
+(Preto `#000000` primeiro). Salva em `localStorage` (`devops-classroom-ux`)
+e reaplica sem flash. Tema escuro padrão: fundo `#000000`, topo `#050505`.
+
+## Java / Spring Boot / agentes de IA (consertado)
+- `LangChain4JConfig`: modelo Ollama alinhado para `phi3:latest`
+  (antes `llama3.2` no Java vs `phi3:latest` no YAML/compose);
+  PGVector sem senha hardcoded (usa `SPRING_DATASOURCE_*` do ambiente).
+- `AIAgentService` (@Coder/Ollama+RAG): exceção agora é logada
+  (`@Coder indisponível ...`) em vez de engolida em silêncio.
+- Groq (`GroqAgentService`, `openai/gpt-oss-120b`) e demais services intactos.
+
+## Validação executada
+- `cd frontend && npm ci && npm run build` — OK (tsc + Vite).
+- Playwright/Chromium: clicar Escuro -> `data-theme=escuro`,
+  `--bg-0=#000000`, `body=rgb(0,0,0)`; reload persiste;
+  legado `dark` -> escuro preto; swatch Preto persiste `#000000`.
+- Backend: diff vs original mostra só os 2 arquivos de IA acima.
+  (Sem Docker/Maven neste ambiente: `mvn package` roda no build Docker.)
 
 ## Como rodar (original)
 ```bash
-docker compose up -d --build   # postgres + ollama + backend Spring Boot + frontend Vite/Nginx
-# ou só o frontend:  cd frontend && npm ci && npm run dev
+docker compose up -d --build
+# postgres + ollama + backend Spring Boot (8091->8080) + frontend Vite/Nginx (3035)
 ```
-Build validado: `cd frontend && npm run build` (tsc + vite) sem erros.

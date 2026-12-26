@@ -31,7 +31,7 @@ import {
 
 export const Route = createFileRoute("/")({ component: Index });
 
-type Theme = "atual" | "cyber" | "holo";
+type Theme = "atual" | "escuro" | "cyber" | "holo";
 type Workspace = "arena" | "playground" | "mentor" | "roadmap" | "analytics" | "portfolio";
 
 type Challenge = {
@@ -99,7 +99,13 @@ public class TaskController {
 
 function Index() {
   const [theme, setTheme] = useState<Theme>(
-    () => (typeof window !== "undefined" && (localStorage.getItem("ti-theme") as Theme)) || "cyber",
+    () => {
+      if (typeof window === "undefined") return "escuro";
+      const salvo = localStorage.getItem("ti-theme");
+      // Migração: 'dark' antigo -> 'escuro' (preto, verde/laranja).
+      if (salvo === "dark") return "escuro";
+      return (salvo as Theme) || "escuro";
+    },
   );
   const [workspace, setWorkspace] = useState<Workspace>("arena");
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -247,8 +253,16 @@ function Index() {
             <button
               className={theme === "atual" ? "selected" : ""}
               onClick={() => setTheme("atual")}
+              title="Claro verde e laranja"
             >
               A
+            </button>
+            <button
+              className={theme === "escuro" ? "selected" : ""}
+              onClick={() => setTheme("escuro")}
+              title="Modo escuro: fundo preto, verde e laranja"
+            >
+              E
             </button>
             <button
               className={theme === "cyber" ? "selected" : ""}

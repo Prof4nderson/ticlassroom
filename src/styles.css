@@ -175,6 +175,30 @@ html[data-theme="holo"] {
   --ui-violet: #d3a4ff;
   --ui-pink: #ff9ecf;
 }
+/* Modo escuro TI Classroom: fundo preto puro, verde #2fae6e e laranja #ef9a2b
+   como cores base. Sem este bloco, "escuro" caía no :root azulado/claro. */
+html[data-theme="escuro"] {
+  --ui-bg: #000000;
+  --ui-panel: rgba(10, 18, 13, 0.92);
+  --ui-panel-2: rgba(13, 24, 17, 0.88);
+  --ui-border: rgba(47, 174, 110, 0.28);
+  --ui-text: #eef7f0;
+  --ui-muted: #a7bfae;
+  --ui-cyan: #2fae6e;
+  --ui-violet: #ef9a2b;
+  --ui-pink: #f2b04e;
+  --ui-green: #2fae6e;
+  color-scheme: dark;
+}
+html[data-theme="escuro"] body {
+  background: #000000;
+}
+html[data-theme="escuro"] .product-shell {
+  background:
+    radial-gradient(900px 500px at 70% -10%, rgba(239, 154, 43, 0.14), transparent 70%),
+    radial-gradient(750px 450px at 5% 100%, rgba(47, 174, 110, 0.16), transparent 65%),
+    #000000;
+}
 * {
   box-sizing: border-box;
 }

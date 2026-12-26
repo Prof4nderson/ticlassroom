@@ -13,9 +13,11 @@
    
 <script>
       // Aplica tema + cor de fundo salvos antes da primeira pintura (sem flash).
+      // Migração: 'dark' (antigo) -> 'escuro' (fundo preto, verde/laranja).
       try {
         var ux = JSON.parse(localStorage.getItem('devops-classroom-ux') || '{}');
-        var tema = ux.tema || localStorage.getItem('devops-classroom-theme') || 'atual';
+        var bruto = ux.tema || localStorage.getItem('devops-classroom-theme') || 'atual';
+        var tema = bruto === 'dark' ? 'escuro' : bruto === 'light' ? 'atual' : bruto;
         document.documentElement.setAttribute('data-theme', tema);
         if (ux.corFundo) {
           document.documentElement.style.setProperty('--bg-0', ux.corFundo);

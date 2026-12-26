@@ -10,14 +10,18 @@ export function aplicarTemaSalvo(): ThemeName {
     const bruto = localStorage.getItem('devops-classroom-ux');
     if (bruto) {
       const cfg = JSON.parse(bruto) as { tema?: ThemeName; corFundo?: string | null };
-      if (cfg.tema) document.documentElement.setAttribute('data-theme', cfg.tema);
+      // Migração de valores antigos: 'dark' -> 'escuro' (preto/verde/laranja).
+      const temaCfg = (cfg.tema as string) === 'dark' ? 'escuro' : cfg.tema;
+      if (temaCfg) document.documentElement.setAttribute('data-theme', temaCfg);
       if (cfg.corFundo) {
         document.documentElement.style.setProperty('--bg-0', cfg.corFundo);
         document.documentElement.style.setProperty('--bg-solid', cfg.corFundo);
       }
-      return (cfg.tema ?? 'atual') as ThemeName;
+      return (temaCfg ?? 'atual') as ThemeName;
     }
-    const salvo = (localStorage.getItem('devops-classroom-theme') as ThemeName) || 'atual';
+    const brutoLegado = localStorage.getItem('devops-classroom-theme');
+    const salvo: ThemeName =
+      brutoLegado === 'dark' ? 'escuro' : brutoLegado === 'light' ? 'atual' : ((brutoLegado as ThemeName) || 'atual');
     document.documentElement.setAttribute('data-theme', salvo);
     return salvo;
   } catch {

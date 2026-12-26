@@ -21,7 +21,9 @@ public class LangChain4JConfig {
     @Value("${langchain4j.ollama.base-url:http://localhost:11434}")
     private String baseUrl;
 
-    @Value("${langchain4j.ollama.model-name:llama3.2}")
+    // Mesmo padrão do application.yml/compose (OLLAMA_MODEL). Antes caía em
+    // llama3.2 aqui e phi3:latest no YAML, e o @Coder podia falhar por modelo ausente.
+    @Value("${langchain4j.ollama.model-name:phi3:latest}")
     private String modelName;
 
     @Value("${langchain4j.ollama.timeout:PT300S}")
@@ -33,10 +35,13 @@ public class LangChain4JConfig {
     @Value("${pgvector.port:5432}")
     private Integer pgVectorPort;
 
-    @Value("${spring.datasource.username:postgres}")
+    // Sem fallback de senha no código: usa SPRING_DATASOURCE_* do ambiente.
+    // O default vazio mantém o boot quando o datasource não está configurado
+    // (o PGVector então falha de forma explícita, sem senha conhecida vazada).
+    @Value("${spring.datasource.username:${SPRING_DATASOURCE_USERNAME:postgres}}")
     private String dbUser;
 
-    @Value("${spring.datasource.password:postgres}")
+    @Value("${spring.datasource.password:${SPRING_DATASOURCE_PASSWORD:}}")
     private String dbPassword;
 
     @Bean

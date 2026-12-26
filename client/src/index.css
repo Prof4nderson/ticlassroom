@@ -4,27 +4,32 @@
 
 @custom-variant dark (&:is(.dark *));
 
-:root {
-  --ink: #f4f6fb;
-  --ink-soft: #bdc4d3;
-  --ink-dim: #7c879d;
-  --night: #080a12;
-  --panel: #101420;
-  --panel-soft: #151b2a;
-  --line: rgba(164, 177, 204, 0.15);
-  --line-strong: rgba(164, 177, 204, 0.27);
-  --lime: #c8f169;
-  --lime-dark: #9dbf3d;
-  --violet: #9d8cff;
-  --blue: #70b8ff;
-  --cyan: #58e0d0;
-  --amber: #f6c56e;
-  --pink: #ef83bd;
+/* TI Classroom — modo escuro padrão: fundo preto puro (#000000),
+   verde #2fae6e e laranja #ef9a2b como cores base. */
+:root,
+html[data-theme="escuro"],
+html.dark {
+  --ink: #eef7f0;
+  --ink-soft: #a7bfae;
+  --ink-dim: #6f8577;
+  --night: #000000;
+  --panel: #0a0f0c;
+  --panel-soft: #101711;
+  --line: rgba(47, 174, 110, 0.22);
+  --line-strong: rgba(47, 174, 110, 0.38);
+  --lime: #2fae6e;
+  --lime-dark: #197347;
+  --violet: #ef9a2b;
+  --blue: #2fae6e;
+  --cyan: #2fae6e;
+  --amber: #ef9a2b;
+  --pink: #f2b04e;
   --display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --body: "Inter", ui-sans-serif, system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   color: var(--ink);
   background: var(--night);
+  color-scheme: dark;
   font-family: var(--body);
   font-synthesis: none;
 }
