@@ -164,8 +164,10 @@ public class AuthController {
 
     @GetMapping("/classmates")
     public ResponseEntity<List<UsuarioResumoResponse>> colegasDeTurma(Authentication auth) {
-        usuarioAutenticado(auth);
-        return ResponseEntity.ok(usuarioService.listarAlunosResumo());
+        Usuario autenticado = usuarioAutenticado(auth);
+        // Colegas por turma/curso do aluno logado (inclui matrícula ativa
+        // com tipo legado USER) — é o que alimenta o contador na tela do aluno.
+        return ResponseEntity.ok(usuarioService.listarColegasResumo(autenticado.getId()));
     }
 
     @DeleteMapping("/users/{id}")

@@ -204,6 +204,35 @@ const DashboardView: React.FC = () => {
             alunosError?.response?.status ?? alunosError?.message ?? alunosError,
           );
         }
+      } else if (user) {
+        // Visão do ALUNO: o endpoint de professor (/users/alunos) é 403 para
+        // ele, por isso o contador ficava em 0 mesmo matriculado. Carrega os
+        // colegas da turma via /classmates (qualquer usuário autenticado).
+        try {
+          const colegasResp = await api.get("/api/auth/classmates");
+          const colegas = Array.isArray(colegasResp.data) ? colegasResp.data : [];
+          const normalizados = colegas
+            .filter((u: any) => u && (u.id != null || u.nome))
+            .map((u: any) => ({
+              ...u,
+              tipo: String(u?.tipo ?? u?.tipoUsuario ?? "ALUNO").trim().toUpperCase() || "ALUNO",
+              email: u?.email ?? "",
+            }));
+          if (normalizados.length > 0) {
+            setAlunos(normalizados);
+          } else if ((user as any)?.id != null) {
+            // Fallback: matriculado nunca pode aparecer como 0 na própria tela.
+            setAlunos([{ ...(user as any), email: (user as any)?.email ?? "" } as Usuario]);
+          }
+        } catch (colegasError: any) {
+          console.warn(
+            "Não foi possível carregar os colegas da turma; usando o próprio aluno matriculado no contador.",
+            colegasError?.response?.status ?? colegasError?.message ?? colegasError,
+          );
+          if ((user as any)?.id != null) {
+            setAlunos([{ ...(user as any), email: (user as any)?.email ?? "" } as Usuario]);
+          }
+        }
       }
       try {
         const trilhasResp = await api.get("/api/aprendizado/trilhas");

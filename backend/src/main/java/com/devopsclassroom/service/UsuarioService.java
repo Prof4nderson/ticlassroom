@@ -180,6 +180,50 @@ public class UsuarioService {
                 .toList();
     }
 
+    /**
+     * Colegas do usuário logado para o contador do aluno.
+     * Antes devolvia só tipo ALUNO; aluno matriculado com tipo legado USER
+     * aparecia para o professor (via matrícula) mas sumia para o aluno (0).
+     * Agora: mesma turma/curso com matrícula ATIVA (inclui o próprio aluno
+     * matriculado); sem matrícula, cai para tipo ALUNO + matriculados ativos.
+     */
+    public List<UsuarioResumoResponse> listarColegasResumo(Long usuarioId) {
+        java.util.Map<Long, Usuario> colegas = new java.util.LinkedHashMap<>();
+        List<Matricula> minhas = usuarioId == null ? List.of() : matriculaRepository.findByUsuarioId(usuarioId);
+        java.util.Set<Long> minhasTurmas = new java.util.HashSet<>();
+        java.util.Set<Long> meusCursos = new java.util.HashSet<>();
+        minhas.forEach(m -> {
+            if (m.getTurma() != null && m.getTurma().getId() != null) minhasTurmas.add(m.getTurma().getId());
+            if (m.getCurso() != null && m.getCurso().getId() != null) meusCursos.add(m.getCurso().getId());
+        });
+        if (!minhasTurmas.isEmpty() || !meusCursos.isEmpty()) {
+            matriculaRepository.findByStatus(StatusMatricula.ATIVA).forEach(m -> {
+                boolean mesmaTurma = m.getTurma() != null && minhasTurmas.contains(m.getTurma().getId());
+                boolean mesmoCurso = m.getCurso() != null && meusCursos.contains(m.getCurso().getId());
+                Usuario u = m.getUsuario();
+                if ((mesmaTurma || mesmoCurso) && u != null && u.getId() != null) {
+                    colegas.putIfAbsent(u.getId(), u);
+                }
+            });
+        }
+        if (colegas.isEmpty()) {
+            usuarioRepository.findByTipo(TipoUsuario.ALUNO).forEach(u -> colegas.put(u.getId(), u));
+            matriculaRepository.findByStatus(StatusMatricula.ATIVA).forEach(m -> {
+                Usuario u = m.getUsuario();
+                if (u != null && u.getId() != null) colegas.putIfAbsent(u.getId(), u);
+            });
+        }
+        // Garante o próprio aluno matriculado no contador, mesmo sem turma resolvida.
+        if (usuarioId != null && !colegas.containsKey(usuarioId)) {
+            usuarioRepository.findById(usuarioId).ifPresent(u -> colegas.put(u.getId(), u));
+        }
+        return colegas.values().stream()
+                .sorted(java.util.Comparator.comparing(
+                        u -> (u.getNome() != null ? u.getNome() : "").toLowerCase(java.util.Locale.ROOT)))
+                .map(UsuarioResumoResponse::fromEntity)
+                .toList();
+    }
+
     @Transactional
     public PerfilResponse atualizarPerfil(Long id, PerfilRequest request) {
         Usuario usuario = usuarioRepository.findById(id).orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
