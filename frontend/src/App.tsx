@@ -862,7 +862,6 @@ const DashboardView: React.FC = () => {
         </main>
       </div>
 
-      <UxBadge />
     </div>
   );
 };
@@ -909,6 +908,7 @@ function App() {
         <Route path="/dashboard" element={<DashboardView />} />
         <Route path="*" element={<Navigate to={user ? "/dashboard" : "/login"} replace />} />
       </Routes>
+      <UxBadge />
     </BrowserRouter>
   );
 }

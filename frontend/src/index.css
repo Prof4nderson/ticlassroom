@@ -1462,3 +1462,149 @@
 [data-theme='atual'] .notification-btn span { background: #ef9a2b; box-shadow: 0 0 7px rgba(239, 154, 43, .45); }
 [data-theme='atual'] .dot-live { background: #ef9a2b; box-shadow: 0 0 10px rgba(239, 154, 43, .55); }
 @media (max-width: 767px) { [data-theme='atual'] .app-shell > aside { width: min(84vw, 300px); flex-basis: min(84vw, 300px); } }
+
+/* =========================================================
+   TI Classroom — Modo escuro verde/laranja (reconstruído)
+   Tema dedicado `escuro`: fundo verde-noite, textos claros,
+   acentos verde (#2fae6e) e laranja (#ef9a2b). Fica isolado
+   em [data-theme='escuro'] para não afetar atual/cyber/holo.
+   ========================================================= */
+[data-theme='escuro'] {
+  --bg-0: #000000;
+  --bg-1: #050505;
+  --body-gradient:
+    radial-gradient(60rem 40rem at 12% -10%, rgba(47, 174, 110, 0.20), transparent 60%),
+    radial-gradient(50rem 34rem at 92% 8%, rgba(239, 154, 43, 0.14), transparent 62%),
+    radial-gradient(46rem 30rem at 50% 108%, rgba(25, 115, 71, 0.16), transparent 60%),
+    linear-gradient(180deg, var(--bg-1), var(--bg-0));
+  --grid-line: rgba(190, 242, 205, 0.045);
+
+  --glass: rgba(255, 255, 255, 0.05);
+  --glass-strong: rgba(255, 255, 255, 0.09);
+  --glass-border: rgba(150, 220, 180, 0.14);
+  --glass-border-lit: rgba(47, 174, 110, 0.45);
+  --surface-a: rgba(255, 255, 255, 0.06);
+  --surface-b: rgba(8, 16, 11, 0.55);
+  --bar-bg: rgba(0, 0, 0, 0.82);
+  --inset-hi: rgba(255, 255, 255, 0.07);
+  --card-shadow: 0 24px 60px -32px rgba(0, 0, 0, 0.9);
+
+  --neon: #2fae6e;
+  --neon-2: #ef9a2b;
+  --neon-3: #e07b24;
+  --neon-4: #f2b04e;
+  --neon-soft: rgba(47, 174, 110, 0.16);
+  --neon-3-soft: rgba(239, 154, 43, 0.14);
+
+  --txt: #eef7f0;
+  --txt-dim: #a7bfae;
+  --txt-faint: #6f8577;
+  --txt-strong: #ffffff;
+  --on-accent: #ffffff;
+
+  --input-bg: rgba(255, 255, 255, 0.05);
+  --input-bg-focus: rgba(255, 255, 255, 0.08);
+  --option-bg: #0d1710;
+  --code-bg: rgba(0, 0, 0, 0.5);
+  --code-fg: #ffd08a;
+  --quote-bg: rgba(47, 174, 110, 0.08);
+  --title-shadow: 0 0 26px rgba(47, 174, 110, 0.35);
+  --glow-strength: 14px;
+  --radius-card: 0.9rem;
+
+  --toast-bg: rgba(0, 0, 0, 0.96);
+  --toast-fg: #eef7f0;
+  --bg-solid: #000000;
+  color-scheme: dark;
+}
+[data-theme='atual'] { --toast-bg: rgba(255, 255, 255, 0.96); --toast-fg: #183122; --bg-solid: #f3f6f2; color-scheme: light; }
+[data-theme='cyber'] { --toast-bg: rgba(11, 6, 32, 0.96); --toast-fg: #f4eaff; --bg-solid: #06040f; color-scheme: dark; }
+[data-theme='holo'] { color-scheme: light; }
+
+[data-theme='escuro'] body::before { opacity: .7; }
+[data-theme='escuro'] .neon-violet { color: var(--neon-3); }
+[data-theme='escuro'] .neon-lime { color: var(--neon-2); }
+[data-theme='escuro'] .neon-amber { color: var(--neon-4); }
+[data-theme='escuro'] .app-shell { background: linear-gradient(135deg, rgba(47,174,110,.10), transparent 42%); }
+[data-theme='escuro'] .app-shell > aside { width: 220px; flex-basis: 220px; background: rgba(0,0,0,.94); border-right-color: rgba(150,220,180,.14); }
+[data-theme='escuro'] .sidebar-brand { min-height: 84px; }
+[data-theme='escuro'] .brand-mark,
+[data-theme='escuro'] .profile-avatar { color: var(--on-accent); background: linear-gradient(135deg, #2fae6e, #ef9a2b); box-shadow: 0 7px 16px -10px rgba(47,174,110,.65); }
+[data-theme='escuro'] .sidebar-section-label { color: var(--txt-faint); }
+[data-theme='escuro'] .nav-item { color: var(--txt-dim); border-radius: .65rem; }
+[data-theme='escuro'] .nav-item:hover { color: var(--txt); background: rgba(47,174,110,.12); border-color: transparent; }
+[data-theme='escuro'] .nav-item-active { color: #7fe0a8; background: rgba(47,174,110,.16); border-color: rgba(47,174,110,.35); box-shadow: inset 3px 0 0 #2fae6e; }
+[data-theme='escuro'] .topbar { background: var(--bar-bg); border-bottom-color: rgba(150,220,180,.14); }
+[data-theme='escuro'] main { background: transparent; }
+[data-theme='escuro'] .dashboard-hero { min-height: 214px; height: 214px; border-color: rgba(47,174,110,.38); border-radius: 1.05rem; background: radial-gradient(circle at 76% 58%, rgba(239,154,43,.20), transparent 25%), linear-gradient(105deg, #17301f 0%, #10231a 58%, #000000 100%); box-shadow: 0 16px 32px -26px rgba(0,0,0,.8); }
+[data-theme='escuro'] .dashboard-hero::before { background-image: linear-gradient(rgba(47,174,110,.10) 1px, transparent 1px), linear-gradient(90deg, rgba(47,174,110,.10) 1px, transparent 1px); }
+[data-theme='escuro'] .hero-eyebrow { color: #ffb35c; }
+[data-theme='escuro'] .hero-copy h2, [data-theme='escuro'] .hero-copy h2 span { color: #f2f8f3; text-shadow: none; }
+[data-theme='escuro'] .hero-copy h2 span { color: #ffb35c; }
+[data-theme='escuro'] .hero-copy p { color: #b9d2c0; }
+[data-theme='escuro'] .hero-book-image { filter: saturate(1.05) brightness(1.05) drop-shadow(0 12px 18px rgba(0,0,0,.35)); mix-blend-mode: normal; }
+[data-theme='escuro'] .progress-card { border-color: rgba(47,174,110,.40); background: radial-gradient(circle at 90% 8%, rgba(239,154,43,.24), transparent 36%), linear-gradient(145deg, #1b5639, #0e2418); box-shadow: 0 16px 34px -25px rgba(0,0,0,.85); }
+[data-theme='escuro'] .progress-heading > span { color: #ffc66c; background: rgba(239,154,43,.16); }
+[data-theme='escuro'] .progress-heading p { color: #fff; }
+[data-theme='escuro'] .progress-donut { background: radial-gradient(circle at center, #173d2a 54%, transparent 55%), conic-gradient(#ef9a2b 0 72%, rgba(255,255,255,.18) 72% 100%); box-shadow: none; }
+[data-theme='escuro'] .progress-donut strong { color: #fff; }
+[data-theme='escuro'] .progress-donut span { color: #d7ead9; }
+[data-theme='escuro'] .progress-facts b { color: #fff4df; }
+[data-theme='escuro'] .progress-facts span { color: #c4dcc9; }
+[data-theme='escuro'] .section-heading h2 { color: var(--txt-strong); }
+[data-theme='escuro'] .section-heading svg { color: #ffb35c; filter: none; }
+[data-theme='escuro'] .quick-action { background: linear-gradient(115deg, rgba(47,174,110,.20), rgba(14,32,22,.72)); border-color: rgba(47,174,110,.30); box-shadow: inset 0 1px rgba(255,255,255,.08); }
+[data-theme='escuro'] .quick-action b { color: #fff; }
+[data-theme='escuro'] .quick-action small { color: rgba(220,240,226,.72); }
+[data-theme='escuro'] .quick-action > svg:first-child { background: linear-gradient(135deg, #2fae6e, #ef9a2b); }
+[data-theme='escuro'] .quick-action-violet, [data-theme='escuro'] .quick-action-pink, [data-theme='escuro'] .quick-action-green { background: linear-gradient(115deg, rgba(47,174,110,.20), rgba(14,32,22,.72)); border-color: rgba(47,174,110,.30); }
+[data-theme='escuro'] .card { border-color: rgba(150,220,180,.14); box-shadow: 0 14px 34px -26px rgba(0,0,0,.85); }
+[data-theme='escuro'] .card:hover { border-color: rgba(47,174,110,.45); box-shadow: 0 14px 28px -24px rgba(47,174,110,.5); }
+[data-theme='escuro'] .btn-primary { background: linear-gradient(135deg, #2fae6e, #ef9a2b); box-shadow: 0 10px 24px -15px rgba(47,174,110,.8); }
+[data-theme='escuro'] .btn-secondary { color: var(--txt); background: var(--glass); border-color: rgba(150,220,180,.20); }
+[data-theme='escuro'] .btn-secondary:hover { border-color: #ef9a2b; }
+[data-theme='escuro'] .badge-neon { color: #7fe0a8; background: rgba(47,174,110,.16); border-color: rgba(47,174,110,.38); }
+[data-theme='escuro'] .chip-info { background: var(--glass); border-color: rgba(150,220,180,.16); color: var(--txt); }
+[data-theme='escuro'] .divider { border-color: rgba(150,220,180,.14); }
+[data-theme='escuro'] .notification-btn span { background: #ef9a2b; box-shadow: 0 0 7px rgba(239,154,43,.55); }
+[data-theme='escuro'] .dot-live { background: #2fae6e; box-shadow: 0 0 10px rgba(47,174,110,.6); }
+[data-theme='escuro'] .trainer-intro { background: radial-gradient(circle at 80% 20%, rgba(239,154,43,.16), transparent 32%), linear-gradient(135deg, rgba(23,48,31,.92), rgba(0,0,0,.92)); }
+[data-theme='escuro'] .trainer-intro h2 { color: #fff; }
+[data-theme='escuro'] .trainer-intro h2 span { color: #ffb35c; text-shadow: none; }
+[data-theme='escuro'] .trainer-card { background: linear-gradient(145deg, rgba(20,42,28,.92), rgba(0,0,0,.94)); }
+[data-theme='escuro'] .trainer-session-header { background: linear-gradient(135deg, rgba(23,48,31,.95), rgba(0,0,0,.94)); }
+[data-theme='escuro'] .login-classes-panel { background: linear-gradient(145deg, var(--surface-a), rgba(0,0,0,.9)); }
+[data-theme='escuro'] .login-class-card { background: rgba(255,255,255,.04); }
+@media (max-width: 767px) { [data-theme='escuro'] .app-shell > aside { width: min(84vw, 300px); flex-basis: min(84vw, 300px); } }
+
+/* Fundo personalizado (variáveis inline em <html>): não deixar fundos
+   sólidos do tema claro/escuro cobrirem a cor escolhida pelo usuário. */
+html.ux-fundo-escuro .app-shell,
+html.ux-fundo-claro .app-shell { background: transparent; }
+html.ux-fundo-escuro main,
+html.ux-fundo-claro main { background: transparent; }
+html.ux-fundo-escuro .app-shell > aside,
+html.ux-fundo-claro .app-shell > aside { background: color-mix(in srgb, var(--bg-solid) 94%, transparent); }
+html.ux-fundo-escuro .sidebar-mobile,
+html.ux-fundo-claro .sidebar-mobile { background: var(--bg-solid); }
+html.ux-fundo-escuro .dashboard-hero,
+html.ux-fundo-claro .dashboard-hero {
+  background:
+    radial-gradient(circle at 76% 58%, rgba(239,154,43,.16), transparent 25%),
+    linear-gradient(105deg, color-mix(in srgb, var(--bg-1) 92%, transparent), color-mix(in srgb, var(--bg-0) 96%, transparent));
+}
+
+/* Painel "Cursos Disponíveis" do login: no tema claro atual o gradiente
+   escuro herdado deixava o texto ilegível. Versão clara + fundo customizado. */
+[data-theme='atual'] .login-classes-panel {
+  background: linear-gradient(145deg, rgba(255,255,255,.96), rgba(240,246,240,.92));
+  border-color: rgba(28,74,49,.14);
+  box-shadow: 0 24px 60px -35px rgba(21,70,43,.45);
+}
+[data-theme='atual'] .login-class-card { background: rgba(25,115,71,.05); }
+html.ux-fundo-claro .login-classes-panel {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--bg-1) 94%, white), color-mix(in srgb, var(--bg-0) 92%, white));
+}
+html.ux-fundo-escuro .login-classes-panel {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--bg-1) 90%, transparent), color-mix(in srgb, var(--bg-0) 94%, transparent));
+}

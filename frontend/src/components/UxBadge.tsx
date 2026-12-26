@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Palette, X, RotateCcw, Moon, Zap, Sun, Sparkles } from 'lucide-react';
-import { useUx, ThemeName } from '../contexts/UxContext';
+import { useUx, ThemeName, FUNDOS_SUGERIDOS, CORES_DO_TEMA } from '../contexts/UxContext';
 
 const TEMAS: { id: ThemeName; label: string; icone: React.ReactNode; titulo: string }[] = [
-  { id: 'atual', label: 'Escuro', icone: <Moon className="w-3.5 h-3.5" />, titulo: 'Escuro fluorescente (padrão)' },
+  { id: 'atual', label: 'Claro', icone: <Sun className="w-3.5 h-3.5" />, titulo: 'Claro verde e laranja (padrão)' },
+  { id: 'escuro', label: 'Escuro', icone: <Moon className="w-3.5 h-3.5" />, titulo: 'Modo escuro verde e laranja' },
   { id: 'holo', label: 'Claro holo', icone: <Sun className="w-3.5 h-3.5" />, titulo: 'Claro holográfico' },
   { id: 'cyber', label: 'Cyber', icone: <Zap className="w-3.5 h-3.5" />, titulo: 'Dark neon cyberpunk' },
 ];
@@ -111,6 +112,56 @@ const UxBadge: React.FC = () => {
                 onChange={(e) => atualizar({ corApoio: e.target.value })}
               />
               <span className="text-xs txt-dim">Usada em gradientes e destaques secundários</span>
+            </div>
+          </div>
+
+          <div className="ux-field">
+            <label className="ux-label" htmlFor="ux-cor-fundo">Cor de fundo</label>
+            <div className="flex items-center gap-2">
+              <input
+                id="ux-cor-fundo"
+                type="color"
+                className="ux-color"
+                value={ux.corFundo ?? CORES_DO_TEMA[ux.tema].fundo}
+                onChange={(e) => atualizar({ corFundo: e.target.value })}
+                aria-label="Escolher cor de fundo personalizada"
+              />
+              <input
+                type="text"
+                className="input-field flex-1 font-mono text-xs"
+                value={ux.corFundo ?? ''}
+                placeholder={CORES_DO_TEMA[ux.tema].fundo}
+                onChange={(e) => {
+                  const v = e.target.value.trim();
+                  if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(v)) atualizar({ corFundo: v });
+                  else if (v === '') atualizar({ corFundo: null });
+                }}
+                aria-label="Código hexadecimal da cor de fundo (vazio volta ao padrão do tema)"
+              />
+            </div>
+            <p className="text-xs txt-dim mt-1.5">
+              {ux.corFundo
+                ? 'Fundo personalizado ativo. Limpe o campo ou escolha “Padrão do tema” para voltar ao gradiente.'
+                : 'Usando o fundo padrão do tema. Escolha uma cor abaixo para personalizar.'}
+            </p>
+            <div className="flex flex-wrap gap-1.5 mt-2" role="group" aria-label="Fundos sugeridos">
+              {FUNDOS_SUGERIDOS.map((f) => {
+                const ativo = ux.corFundo === f.valor;
+                return (
+                  <button
+                    key={f.rotulo}
+                    type="button"
+                    title={f.rotulo}
+                    aria-pressed={ativo}
+                    aria-label={`Fundo: ${f.rotulo}`}
+                    onClick={() => atualizar({ corFundo: f.valor })}
+                    className={`ux-swatch ${ativo ? 'ux-swatch-active' : ''}`}
+                    style={{
+                      background: f.valor ?? 'linear-gradient(135deg, #197347, #ef9a2b)',
+                    }}
+                  />
+                );
+              })}
             </div>
           </div>
 

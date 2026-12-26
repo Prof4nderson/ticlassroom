@@ -1,11 +1,14 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
-export type ThemeName = 'atual' | 'cyber' | 'holo';
+export type ThemeName = 'atual' | 'escuro' | 'cyber' | 'holo';
 
 export interface UxSettings {
   tema: ThemeName;
   corBase: string;
   corApoio: string;
+  /** Cor de fundo personalizada escolhida nas configurações de UX.
+   *  `null` = fundo padrão do tema (gradiente). String hex = fundo sólido derivado. */
+  corFundo: string | null;
   escalaFonte: number; // 0.85 – 1.25
   arredondamento: number; // px do raio dos cartões
   brilho: number; // px do glow neon
@@ -17,6 +20,7 @@ export const UX_PADRAO: UxSettings = {
   tema: 'atual',
   corBase: '#197347',
   corApoio: '#ef9a2b',
+  corFundo: null,
   escalaFonte: 1,
   arredondamento: 16,
   brilho: 18,
@@ -25,11 +29,27 @@ export const UX_PADRAO: UxSettings = {
 };
 
 /** Cores padrão de cada tema — usadas quando o usuário restaura ou troca de tema. */
-export const CORES_DO_TEMA: Record<ThemeName, { base: string; apoio: string }> = {
-  atual: { base: '#197347', apoio: '#ef9a2b' },
-  cyber: { base: '#00e5ff', apoio: '#ff3ea5' },
-  holo: { base: '#0091a7', apoio: '#1f9d55' },
+export const CORES_DO_TEMA: Record<ThemeName, { base: string; apoio: string; fundo: string }> = {
+  atual: { base: '#197347', apoio: '#ef9a2b', fundo: '#f3f6f2' },
+  escuro: { base: '#2fae6e', apoio: '#ef9a2b', fundo: '#000000' },
+  cyber: { base: '#00e5ff', apoio: '#ff3ea5', fundo: '#06040f' },
+  holo: { base: '#0091a7', apoio: '#1f9d55', fundo: '#eef2fb' },
 };
+
+/** Tons sugeridos de fundo no painel de UX (sólidos, legíveis em texto claro/escuro conforme o tema). */
+export const FUNDOS_SUGERIDOS: { valor: string | null; rotulo: string }[] = [
+  { valor: null, rotulo: 'Padrão do tema' },
+  { valor: '#000000', rotulo: 'Preto' },
+  { valor: '#0a120d', rotulo: 'Verde-noite' },
+  { valor: '#0b0f14', rotulo: 'Grafite' },
+  { valor: '#101827', rotulo: 'Azul-noite' },
+  { valor: '#17102a', rotulo: 'Violeta-noite' },
+  { valor: '#1a120b', rotulo: 'Marrom quente' },
+  { valor: '#f3f6f2', rotulo: 'Verde gelo' },
+  { valor: '#f7f3ee', rotulo: 'Areia' },
+  { valor: '#eef2fb', rotulo: 'Azul gelo' },
+  { valor: '#fdf0ec', rotulo: 'Pêssego claro' },
+];
 
 const STORAGE_KEY = 'devops-classroom-ux';
 const LEGACY_THEME_KEY = 'devops-classroom-theme';
@@ -53,18 +73,31 @@ function ajustar(hex: string, fator: number): string {
   return `#${[mover(r), mover(g), mover(b)].map((c) => c.toString(16).padStart(2, '0')).join('')}`;
 }
 
+/** Luminância relativa percebida (0–1) para decidir se o fundo é claro ou escuro. */
+function luminancia(hex: string): number {
+  const [r, g, b] = hexParaRgb(hex);
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+}
+
 /** Preto ou branco, conforme o contraste com a cor escolhida. */
 function corDeContraste(hex: string): string {
-  const [r, g, b] = hexParaRgb(hex);
-  const luminancia = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  return luminancia > 0.6 ? '#05110f' : '#ffffff';
+  return luminancia(hex) > 0.6 ? '#05110f' : '#ffffff';
 }
+
+const HEX_VALIDO = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 
 function carregar(): UxSettings {
   if (typeof window === 'undefined') return UX_PADRAO;
   try {
     const bruto = localStorage.getItem(STORAGE_KEY);
-    if (bruto) return { ...UX_PADRAO, ...JSON.parse(bruto) } as UxSettings;
+    if (bruto) {
+      const salvo = JSON.parse(bruto) as Partial<UxSettings>;
+      const mesclado = { ...UX_PADRAO, ...salvo } as UxSettings;
+      // Higiene: descarta valores inválidos vindos de versões antigas.
+      if (!CORES_DO_TEMA[mesclado.tema]) mesclado.tema = UX_PADRAO.tema;
+      if (mesclado.corFundo !== null && !HEX_VALIDO.test(mesclado.corFundo)) mesclado.corFundo = null;
+      return mesclado;
+    }
     const temaAntigo = localStorage.getItem(LEGACY_THEME_KEY) as ThemeName | null;
     if (temaAntigo && CORES_DO_TEMA[temaAntigo]) {
       return { ...UX_PADRAO, tema: temaAntigo, ...{ corBase: CORES_DO_TEMA[temaAntigo].base, corApoio: CORES_DO_TEMA[temaAntigo].apoio } };
@@ -73,6 +106,38 @@ function carregar(): UxSettings {
     /* preferências inválidas: volta ao padrão */
   }
   return UX_PADRAO;
+}
+
+/**
+ * Aplica a cor de fundo personalizada derivando toda a escala do fundo:
+ * --bg-0 (base), --bg-1 (topo, levemente clareado/escurecido), gradiente do body,
+ * --bg-solid (sidebar mobile/toasts) e --bar-bg translúcido.
+ * Quando corFundo é null, remove as propriedades inline e volta ao gradiente do tema.
+ */
+function aplicarCorFundo(raiz: HTMLElement, corFundo: string | null) {
+  if (!corFundo || !HEX_VALIDO.test(corFundo)) {
+    raiz.style.removeProperty('--bg-0');
+    raiz.style.removeProperty('--bg-1');
+    raiz.style.removeProperty('--bg-solid');
+    raiz.style.removeProperty('--body-gradient');
+    raiz.style.removeProperty('--bar-bg');
+    raiz.style.removeProperty('--toast-bg');
+    return;
+  }
+  const escuro = luminancia(corFundo) < 0.5;
+  // bg-1 é o tom do topo do gradiente: um passo em direção ao contraste do tema.
+  const topo = escuro ? ajustar(corFundo, 0.1) : ajustar(corFundo, -0.04);
+  raiz.style.setProperty('--bg-0', corFundo);
+  raiz.style.setProperty('--bg-1', topo);
+  raiz.style.setProperty('--bg-solid', corFundo);
+  raiz.style.setProperty(
+    '--body-gradient',
+    escuro
+      ? `radial-gradient(60rem 40rem at 12% -10%, ${rgba(corFundo, 0.55)}, transparent 60%), linear-gradient(180deg, ${topo} 0%, ${corFundo} 100%)`
+      : `radial-gradient(60rem 40rem at 12% -10%, ${rgba(corFundo, 0.8)}, transparent 60%), linear-gradient(180deg, ${topo} 0%, ${corFundo} 100%)`
+  );
+  raiz.style.setProperty('--bar-bg', rgba(corFundo, escuro ? 0.72 : 0.88));
+  raiz.style.setProperty('--toast-bg', rgba(corFundo, escuro ? 0.96 : 0.94));
 }
 
 export function aplicarUx(cfg: UxSettings) {
@@ -89,9 +154,11 @@ export function aplicarUx(cfg: UxSettings) {
   raiz.style.setProperty('--code-fg', cfg.corApoio);
   raiz.style.setProperty(
     '--title-shadow',
-    cfg.tema === 'holo' ? '0 1px 0 rgba(255,255,255,0.9)' : `0 0 26px ${rgba(cfg.corBase, 0.35)}`
+    cfg.tema === 'holo' || cfg.tema === 'atual' ? '0 1px 0 rgba(255,255,255,0.9)' : `0 0 26px ${rgba(cfg.corBase, 0.35)}`
   );
   raiz.style.setProperty('--neon-hover', ajustar(cfg.corBase, 0.18));
+
+  aplicarCorFundo(raiz, cfg.corFundo);
 
   raiz.style.setProperty('--glow-strength', `${cfg.brilho}px`);
   raiz.style.setProperty('--radius-card', `${cfg.arredondamento}px`);
@@ -99,6 +166,9 @@ export function aplicarUx(cfg: UxSettings) {
   raiz.style.fontSize = `${16 * cfg.escalaFonte}px`;
 
   raiz.classList.toggle('ux-sem-animacao', cfg.reduzirAnimacoes);
+  // Classe utilitária: permite ao CSS saber se o fundo customizado é claro ou escuro.
+  raiz.classList.toggle('ux-fundo-claro', !!cfg.corFundo && luminancia(cfg.corFundo) >= 0.5);
+  raiz.classList.toggle('ux-fundo-escuro', !!cfg.corFundo && luminancia(cfg.corFundo) < 0.5);
 }
 
 interface UxContextValue {
@@ -134,9 +204,19 @@ export const UxProvider: React.FC<{ children: React.ReactNode }> = ({ children }
       const usaPadrao =
         atual.corBase.toLowerCase() === padraoAnterior.base.toLowerCase() &&
         atual.corApoio.toLowerCase() === padraoAnterior.apoio.toLowerCase();
-      return usaPadrao
-        ? { ...atual, tema, corBase: novoPadrao.base, corApoio: novoPadrao.apoio }
-        : { ...atual, tema };
+      // Fundo personalizado só é mantido se ainda combina com o novo tema (claro/escuro).
+      // Temas claros: atual e holo. Temas escuros: escuro e cyber.
+      const anteriorEscuro = atual.tema === 'escuro' || atual.tema === 'cyber';
+      const novoEscuro = tema === 'escuro' || tema === 'cyber';
+      const fundoCompativel =
+        atual.corFundo === null || luminancia(atual.corFundo) < 0.5 === novoEscuro;
+      void anteriorEscuro;
+      return {
+        ...atual,
+        tema,
+        ...(usaPadrao ? { corBase: novoPadrao.base, corApoio: novoPadrao.apoio } : {}),
+        corFundo: fundoCompativel ? atual.corFundo : null,
+      };
     });
   }, []);
 

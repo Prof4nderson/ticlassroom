@@ -11,6 +11,18 @@
       window.global = window;
     </script>
    
+<script>
+      // Aplica tema + cor de fundo salvos antes da primeira pintura (sem flash).
+      try {
+        var ux = JSON.parse(localStorage.getItem('devops-classroom-ux') || '{}');
+        var tema = ux.tema || localStorage.getItem('devops-classroom-theme') || 'atual';
+        document.documentElement.setAttribute('data-theme', tema);
+        if (ux.corFundo) {
+          document.documentElement.style.setProperty('--bg-0', ux.corFundo);
+          document.documentElement.style.setProperty('--bg-solid', ux.corFundo);
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>
