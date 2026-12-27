@@ -73,10 +73,19 @@ services:
       GROQ_BASE_URL: ${GROQ_BASE_URL:-https://api.groq.com/openai/v1/chat/completions}
       GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-120b}
       GROQ_MAX_COMPLETION_TOKENS: ${GROQ_MAX_COMPLETION_TOKENS:-1024}
+      GROQ_MAX_PROMPT_TOKENS: ${GROQ_MAX_PROMPT_TOKENS:-1800}
+      GROQ_COOLDOWN_SECONDS: ${GROQ_COOLDOWN_SECONDS:-90}
       # Entre containers, usar a porta interna 11434. A porta 11436 acima
       # existe somente para acesso ao Ollama a partir do host.
       OLLAMA_BASE_URL: http://ollama:11434
       OLLAMA_MODEL: ${OLLAMA_MODEL:-phi3:latest}
+      OLLAMA_NUM_CTX: ${OLLAMA_NUM_CTX:-1536}
+      OLLAMA_MAX_TOKENS: ${OLLAMA_MAX_TOKENS:-96}
+      OLLAMA_TEMPERATURE: ${OLLAMA_TEMPERATURE:-0.3}
+      AI_LOCAL_MAX_PROMPT_TOKENS: ${AI_LOCAL_MAX_PROMPT_TOKENS:-900}
+      AI_CACHE_TTL_SECONDS: ${AI_CACHE_TTL_SECONDS:-900}
+      RAG_MAX_RESULTS: ${RAG_MAX_RESULTS:-3}
+      RAG_VERSION: ${RAG_VERSION:-v1}
       LANGCHAIN4J_OLLAMA_BASE_URL: http://ollama:11434
       PGVECTOR_HOST: postgres
       PGVECTOR_PORT: "5432"

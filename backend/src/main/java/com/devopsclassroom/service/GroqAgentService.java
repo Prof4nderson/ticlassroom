@@ -16,11 +16,15 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.time.Duration;
 import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Locale;
 import java.util.Map;
+import java.util.Locale;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 public class GroqAgentService {
@@ -41,18 +45,39 @@ public class GroqAgentService {
     private String model;
     @Value("${groq.max-completion-tokens:1024}")
     private int maxCompletionTokens;
+    @Value("${groq.max-prompt-tokens:1800}")
+    private int maxPromptTokens;
+    @Value("${groq.cooldown-seconds:90}")
+    private long defaultCooldownSeconds;
+    @Value("${rag.version:v1}")
+    private String ragVersion;
+    @Value("${ai.cache.ttl-seconds:900}")
+    private long cacheTtlSeconds;
 
-    public GroqAgentService(ObjectMapper objectMapper, ContentRetriever contentRetriever) {
+    private final AtomicLong circuitoAbertoAte = new AtomicLong(0);
+    private final Map<String, CacheEntry> cache = new ConcurrentHashMap<>();
+    private final AIAgentService localAgent;
+
+    public GroqAgentService(ObjectMapper objectMapper, ContentRetriever contentRetriever, AIAgentService localAgent) {
         this.objectMapper = objectMapper;
         this.contentRetriever = contentRetriever;
+        this.localAgent = localAgent;
     }
 
     public String responder(String pergunta) {
+        String perguntaLimitada = limitar(pergunta, MAX_CHAT_QUESTION_CHARS);
+        String modeloCache = model == null || model.isBlank() ? "default" : model.trim();
+        String chaveCache = hash("groq|" + modeloCache + "|chat|" + ragVersion + "|" + perguntaLimitada);
+        CacheEntry cacheado = cache.get(chaveCache);
+        if (cacheado != null && cacheado.expiraEm() > System.currentTimeMillis()) return cacheado.resposta();
         if (apiKey == null || apiKey.isBlank()) {
-            return "O @Groq está indisponível porque GROQ_API_KEY não foi configurada no backend.";
+            return responderLocal("GROQ_API_KEY não configurada", pergunta);
         }
+        if (circuitoAberto()) return responderLocal("circuito Groq em cooldown", pergunta);
         try {
-            String perguntaLimitada = limitar(pergunta, MAX_CHAT_QUESTION_CHARS);
+            if (estimarTokens(perguntaLimitada) > maxPromptTokens) {
+                return responderLocal("prompt acima do orçamento Groq", pergunta);
+            }
             String contextoRag = recuperarRag(perguntaLimitada);
             String system = "Você é o @Groq, assistente do TI Classroom. Responda exclusivamente em português brasileiro. "
                     + "Para perguntas gerais de programação e frameworks, como Spring Boot, responda com seu conhecimento técnico e indique quando algum detalhe depender da versão. "
@@ -62,11 +87,45 @@ public class GroqAgentService {
                     + "=== CONTEXTO RAG DISPONÍVEL ===\n" + contextoRag;
 
             String resposta = chamarModeloAvaliacao(system, perguntaLimitada, 0.2).trim();
+            cache.put(chaveCache, new CacheEntry(resposta, System.currentTimeMillis() + cacheTtlSeconds * 1000));
             return resposta.isBlank() ? "O @Groq não retornou conteúdo para essa pergunta." : resposta;
         } catch (Exception exception) {
-            return "Falha ao consultar o Groq: " + mensagemSegura(exception);
+            return responderLocal("falha Groq: " + mensagemSegura(exception), pergunta);
         }
     }
+
+    private boolean circuitoAberto() {
+        return circuitoAbertoAte.get() > System.currentTimeMillis();
+    }
+
+    private String responderLocal(String motivo, String pergunta) {
+        log.info("Roteando solicitação para Ollama local: {}", motivo);
+        try {
+            return localAgent.responder("Responda de forma curta e objetiva.\n\n" +
+                    "A solicitação foi roteada localmente (" + motivo + ").\n\n" +
+                    "Pergunta do aluno: " + limitar(pergunta, MAX_CHAT_QUESTION_CHARS));
+        } catch (Exception e) {
+            return "O Groq está temporariamente indisponível e a fila local está ocupada. " +
+                    "Consulte os trechos da aula e tente novamente em instantes.";
+        }
+    }
+
+    private int estimarTokens(String texto) {
+        return (texto == null ? 0 : texto.length() + 3) / 4;
+    }
+
+    private String hash(String valor) {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(valor.getBytes(StandardCharsets.UTF_8));
+            StringBuilder out = new StringBuilder(64);
+            for (byte b : digest) out.append(String.format("%02x", b));
+            return out.toString();
+        } catch (Exception e) {
+            throw new IllegalStateException("SHA-256 indisponível", e);
+        }
+    }
+
+    private record CacheEntry(String resposta, long expiraEm) {}
 
     /** Gera uma pista curta que ajuda a pensar sem apresentar resposta, resultado ou solução. */
     public String gerarDicaAvaliacao(String enunciado) {
@@ -198,6 +257,12 @@ public class GroqAgentService {
                 String host = uri.getHost() == null ? "host não identificado" : uri.getHost();
                 log.warn("Falha na API Groq: HTTP {}, modelo={}, host={}, detalhe={}",
                         response.statusCode(), modelo, host, limitar(sanitizarSegredo(detalhe), 500));
+                if (response.statusCode() == 429 || response.statusCode() == 413
+                        || detalhe.toLowerCase(Locale.ROOT).contains("tpm")) {
+                    long segundos = retryAfterSeconds(response);
+                    circuitoAbertoAte.set(System.currentTimeMillis() + segundos * 1000);
+                    log.warn("Circuito Groq aberto por {}s; sem retry cego", segundos);
+                }
                 throw new IllegalStateException(diagnosticoHttp(response.statusCode(), modelo, detalhe));
             }
             JsonNode respostaJson;
@@ -224,6 +289,16 @@ public class GroqAgentService {
         } catch (Exception e) {
             if (e instanceof RuntimeException runtime) throw runtime;
             throw new IllegalStateException("Não foi possível consultar o serviço de correção.", e);
+        }
+    }
+
+    private long retryAfterSeconds(HttpResponse<String> response) {
+        String valor = response.headers().firstValue("Retry-After").orElse("").trim();
+        try {
+            long segundos = Long.parseLong(valor);
+            return Math.max(60, Math.min(segundos, 120));
+        } catch (NumberFormatException ignored) {
+            return Math.max(60, Math.min(defaultCooldownSeconds, 120));
         }
     }
 

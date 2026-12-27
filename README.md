@@ -282,3 +282,23 @@ docker compose up -d backend frontend
 ```
 
 A atualização cria a tabela de metadados de arquivos pessoais automaticamente com `SPRING_JPA_HIBERNATE_DDL_AUTO=update`. O volume `user_files_data` não deve ser removido durante limpeza de containers/volumes se os usuários precisarem manter os arquivos.
+
+
+## Arquitetura oficial e operação no VPS
+
+A aplicação de produção é composta por `backend/` (Spring Boot 3.2.5 + Java 17), `frontend/` (React/Vite) e PostgreSQL/pgvector/Ollama definidos no `docker-compose.yml`. O antigo runtime TypeScript/tRPC da raiz foi removido da entrega porque não era referenciado pelo Compose nem pelas rotas consumidas pelo frontend.
+
+O fluxo de IA agora usa um executor dedicado com concorrência 1, adequado ao VPS de 4 vCPU/16 GB e ao `OLLAMA_NUM_PARALLEL=1`. O Groq não faz retry cego: respostas HTTP 429, TPM e 413 abrem um circuito por 60–120 segundos, respeitando `Retry-After` quando fornecido. Durante o cooldown, ou quando a pergunta excede `GROQ_MAX_PROMPT_TOKENS`, a solicitação é roteada para o Ollama local.
+
+O perfil padrão do `phi3:latest` é curto e previsível: `OLLAMA_NUM_CTX=1536`, `OLLAMA_MAX_TOKENS=96` e `OLLAMA_TEMPERATURE=0.3`. O RAG fica limitado a três resultados e o contexto/prompt é podado antes da chamada. Há cache exato em memória, com TTL configurável, cuja chave inclui perfil, modelo, hash do prompt e `RAG_VERSION`; ao reindexar documentos, incremente `RAG_VERSION` para invalidar respostas antigas. O cache é local ao processo: para múltiplas réplicas, substitua-o por Redis/PostgreSQL compartilhado.
+
+O chat já responde `202 Accepted` e publica o resultado no WebSocket, sem manter a requisição HTTP aberta. Blog, correções e resumos devem usar o mesmo executor/fila assíncrona; quando o worker estiver ocupado, a entrega permanece em processamento em vez de disparar chamadas concorrentes ao Ollama.
+
+Para atualizar o VPS, faça backup de `postgres_data`, revise o `.env`, e execute:
+
+```bash
+docker compose build backend frontend
+docker compose up -d --force-recreate backend frontend
+```
+
+A validação Java alcançou a fase de compilação dos arquivos alterados; a execução integral do Maven neste sandbox foi interrompida por um crash nativo do Lombok/JDK durante o processamento de outras entidades. Valide no VPS com JDK 17 e `mvn clean verify` antes de substituir o container em produção.

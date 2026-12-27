@@ -29,6 +29,18 @@ public class LangChain4JConfig {
     @Value("${langchain4j.ollama.timeout:PT300S}")
     private Duration modelTimeout;
 
+    @Value("${langchain4j.ollama.num-ctx:1536}")
+    private Integer numCtx;
+
+    @Value("${langchain4j.ollama.max-tokens:96}")
+    private Integer maxTokens;
+
+    @Value("${langchain4j.ollama.temperature:0.3}")
+    private Double temperature;
+
+    @Value("${rag.max-results:3}")
+    private Integer ragMaxResults;
+
     @Value("${pgvector.host:localhost}")
     private String pgVectorHost;
 
@@ -50,6 +62,9 @@ public class LangChain4JConfig {
                 .baseUrl(baseUrl)
                 .modelName(modelName)
                 .timeout(modelTimeout)
+                .numCtx(numCtx)
+                .numPredict(maxTokens)
+                .temperature(temperature)
                 .build();
     }
 
@@ -59,6 +74,9 @@ public class LangChain4JConfig {
                 .baseUrl(baseUrl)
                 .modelName(modelName)
                 .timeout(modelTimeout)
+                .numCtx(numCtx)
+                .numPredict(maxTokens)
+                .temperature(temperature)
                 .build();
     }
 
@@ -89,7 +107,7 @@ public class LangChain4JConfig {
         return EmbeddingStoreContentRetriever.builder()
                 .embeddingStore(embeddingStore)
                 .embeddingModel(embeddingModel)
-                .maxResults(5)
+                .maxResults(Math.max(1, Math.min(ragMaxResults, 5)))
                 .minScore(0.6)
                 .build();
     }

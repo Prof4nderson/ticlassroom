@@ -15,9 +15,14 @@ import dev.langchain4j.store.embedding.filter.Filter;
 import dev.langchain4j.store.embedding.filter.MetadataFilterBuilder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 public class AIAgentService {
@@ -29,6 +34,13 @@ public class AIAgentService {
     private final EmbeddingStore<TextSegment> embeddingStore;
     private final DocumentConversionService documentConversionService;
     private final ApachePdfBoxDocumentParser pdfParser = new ApachePdfBoxDocumentParser();
+    private final Map<String, CacheEntry> cache = new ConcurrentHashMap<>();
+
+    @Value("${ai.local.max-prompt-tokens:900}")
+    private int maxPromptTokens;
+
+    @Value("${ai.cache.ttl-seconds:900}")
+    private long cacheTtlSeconds;
 
     public AIAgentService(CoderAssistant coderAssistant,
                           EmbeddingModel embeddingModel,
@@ -41,8 +53,14 @@ public class AIAgentService {
     }
 
     public String responder(String pergunta) {
+        String prompt = limitarPrompt(pergunta);
+        String chave = hash("ollama|phi3:latest|" + prompt);
+        CacheEntry anterior = cache.get(chave);
+        if (anterior != null && anterior.expiraEm() > System.currentTimeMillis()) return anterior.resposta();
         try {
-            return coderAssistant.chatSync(pergunta);
+            String resposta = coderAssistant.chatSync(prompt);
+            cache.put(chave, new CacheEntry(resposta, System.currentTimeMillis() + cacheTtlSeconds * 1000));
+            return resposta;
         } catch (Exception e) {
             // Antes o erro era engolido: sem log não dava para saber se era
             // Ollama fora do ar, modelo ausente ou PGVector indisponível.
@@ -52,8 +70,35 @@ public class AIAgentService {
     }
 
     public TokenStream responderStream(String pergunta) {
-        return coderAssistant.chat(pergunta);
+        return coderAssistant.chat(limitarPrompt(pergunta));
     }
+
+    public boolean excedeOrcamento(String pergunta) {
+        return estimarTokens(pergunta) > Math.max(128, maxPromptTokens);
+    }
+
+    private String limitarPrompt(String texto) {
+        String valor = texto == null ? "" : texto.trim();
+        int limite = Math.max(512, maxPromptTokens) * 4;
+        return valor.length() <= limite ? valor : valor.substring(0, limite);
+    }
+
+    private int estimarTokens(String texto) {
+        return (texto == null ? 0 : texto.trim().length() + 3) / 4;
+    }
+
+    private String hash(String valor) {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(valor.getBytes(StandardCharsets.UTF_8));
+            StringBuilder out = new StringBuilder(64);
+            for (byte b : digest) out.append(String.format("%02x", b));
+            return out.toString();
+        } catch (Exception e) {
+            throw new IllegalStateException("SHA-256 indisponível", e);
+        }
+    }
+
+    private record CacheEntry(String resposta, long expiraEm) {}
 
     /**
      * Extrai o texto do PDF, divide em trechos e grava os embeddings no mesmo

@@ -23,11 +23,13 @@ import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.beans.factory.annotation.Qualifier;
 
 import java.security.Principal;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 
 @RestController
 @RequestMapping("/api/rag")
@@ -43,6 +45,7 @@ public class AIController {
     private final SimpMessagingTemplate messagingTemplate;
     private final AulaService aulaService;
     private final MatriculaRepository matriculaRepository;
+    private final Executor aiTaskExecutor;
 
     public AIController(AIAgentService aiAgentService,
                         DocumentoRagService documentoRagService,
@@ -51,7 +54,8 @@ public class AIController {
                         UsuarioRepository usuarioRepository,
                         SimpMessagingTemplate messagingTemplate,
                         AulaService aulaService,
-                        MatriculaRepository matriculaRepository) {
+                        MatriculaRepository matriculaRepository,
+                        @Qualifier("aiTaskExecutor") Executor aiTaskExecutor) {
         this.aiAgentService = aiAgentService;
         this.documentoRagService = documentoRagService;
         this.groqAgentService = groqAgentService;
@@ -60,6 +64,7 @@ public class AIController {
         this.messagingTemplate = messagingTemplate;
         this.aulaService = aulaService;
         this.matriculaRepository = matriculaRepository;
+        this.aiTaskExecutor = aiTaskExecutor;
     }
 
     @PostMapping("/chat")
@@ -72,7 +77,7 @@ public class AIController {
         // O modelo local pode levar vários minutos. O resultado será salvo e
         // publicado no tópico STOMP quando estiver pronto, sem prender o HTTP.
         CompletableFuture.runAsync(() -> gerarEPublicarResposta(
-                request.getAulaId(), request.getMensagem(), sala));
+                request.getAulaId(), request.getMensagem(), sala), aiTaskExecutor);
 
         return ResponseEntity.accepted().body(Map.of(
                 "status", "processing",
@@ -116,7 +121,7 @@ public class AIController {
         Usuario solicitante = resolverSolicitante(principal);
         String sala = normalizarSala(request.getSala(), solicitante);
         CompletableFuture.runAsync(() -> gerarEPublicarRespostaGroq(
-                request.getAulaId(), request.getMensagem(), sala));
+                request.getAulaId(), request.getMensagem(), sala), aiTaskExecutor);
         return ResponseEntity.accepted().body(Map.of(
                 "status", "processing",
                 "assistente", "Groq",
@@ -202,7 +207,7 @@ public class AIController {
         exigirAcessoAula(aula, solicitante);
         String sala = normalizarSala(request.getSala(), solicitante);
         CompletableFuture.runAsync(() -> gerarEPublicarRevisaoCodigo(
-                request.getAulaId(), request.getLinguagem(), request.getCodigo(), sala));
+                request.getAulaId(), request.getLinguagem(), request.getCodigo(), sala), aiTaskExecutor);
         return ResponseEntity.accepted().body(Map.of(
                 "status", "processing",
                 "assistente", "Groq",
