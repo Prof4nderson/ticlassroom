@@ -42,6 +42,12 @@ public class AIAgentService {
     @Value("${ai.cache.ttl-seconds:900}")
     private long cacheTtlSeconds;
 
+    @Value("${langchain4j.ollama.model-name:phi3:latest}")
+    private String localModel;
+
+    @Value("${rag.version:v1}")
+    private String ragVersion;
+
     public AIAgentService(CoderAssistant coderAssistant,
                           EmbeddingModel embeddingModel,
                           EmbeddingStore<TextSegment> embeddingStore,
@@ -54,7 +60,7 @@ public class AIAgentService {
 
     public String responder(String pergunta) {
         String prompt = limitarPrompt(pergunta);
-        String chave = hash("ollama|phi3:latest|" + prompt);
+        String chave = hash("ollama|short|" + localModel + "|" + ragVersion + "|" + prompt);
         CacheEntry anterior = cache.get(chave);
         if (anterior != null && anterior.expiraEm() > System.currentTimeMillis()) return anterior.resposta();
         try {

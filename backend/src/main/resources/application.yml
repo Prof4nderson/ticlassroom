@@ -57,13 +57,13 @@ langchain4j:
     base-url: ${OLLAMA_BASE_URL:http://ollama:11434}
     model-name: ${OLLAMA_MODEL:phi3:latest}
     timeout: ${OLLAMA_TIMEOUT:PT300S}
-    num-ctx: ${OLLAMA_NUM_CTX:1536}
-    max-tokens: ${OLLAMA_MAX_TOKENS:96}
+    num-ctx: ${OLLAMA_NUM_CTX:1280}
+    max-tokens: ${OLLAMA_MAX_TOKENS:65}
     temperature: ${OLLAMA_TEMPERATURE:0.3}
 
 ai:
   local:
-    max-prompt-tokens: ${AI_LOCAL_MAX_PROMPT_TOKENS:900}
+    max-prompt-tokens: ${AI_LOCAL_MAX_PROMPT_TOKENS:700}
   cache:
     ttl-seconds: ${AI_CACHE_TTL_SECONDS:900}
 
