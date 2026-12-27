@@ -58,7 +58,7 @@ langchain4j:
     model-name: ${OLLAMA_MODEL:phi3:latest}
     timeout: ${OLLAMA_TIMEOUT:PT300S}
     num-ctx: ${OLLAMA_NUM_CTX:1280}
-    max-tokens: ${OLLAMA_MAX_TOKENS:65}
+    max-tokens: ${OLLAMA_MAX_TOKENS:75}
     temperature: ${OLLAMA_TEMPERATURE:0.3}
 
 ai:

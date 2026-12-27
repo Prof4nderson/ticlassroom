@@ -32,7 +32,7 @@ public class LangChain4JConfig {
     @Value("${langchain4j.ollama.num-ctx:1280}")
     private Integer numCtx;
 
-    @Value("${langchain4j.ollama.max-tokens:65}")
+    @Value("${langchain4j.ollama.max-tokens:75}")
     private Integer maxTokens;
 
     @Value("${langchain4j.ollama.temperature:0.3}")
