@@ -60,7 +60,7 @@ public class AIAgentService {
 
     public String responder(String pergunta) {
         String prompt = limitarPrompt(pergunta);
-        String chave = hash("ollama|short|" + localModel + "|" + ragVersion + "|" + prompt);
+        String chave = hash("ollama|short-v2|" + localModel + "|" + ragVersion + "|" + prompt);
         CacheEntry anterior = cache.get(chave);
         if (anterior != null && anterior.expiraEm() > System.currentTimeMillis()) return anterior.resposta();
         try {
